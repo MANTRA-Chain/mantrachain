@@ -11816,6 +11816,57 @@ paths:
             type: boolean
       tags:
         - Query
+  "/MANTRA-Chain/mantrachain/sanction/v1/is_sanctioned/{address}":
+    get:
+      summary: IsSanctioned queries whether one address is sanctioned.
+      operationId: IsSanctioned
+      responses:
+        "200":
+          description: A successful response.
+          content:
+            "*/*":
+              schema:
+                type: object
+                properties:
+                  sanctioned:
+                    type: boolean
+                description: >-
+                  QueryIsSanctionedResponse is response type for the
+                  Query/IsSanctioned RPC
+
+                  method.
+        default:
+          description: An unexpected error response.
+          content:
+            "*/*":
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                  code:
+                    type: integer
+                    format: int32
+                  message:
+                    type: string
+                  details:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        type_url:
+                          type: string
+                        value:
+                          type: string
+                          format: byte
+      parameters:
+        - name: address
+          in: path
+          required: true
+          schema:
+            type: string
+      tags:
+        - Query
   /MANTRA-Chain/mantrachain/sanction/v1/params:
     get:
       summary: Parameters queries the parameters of the module.
@@ -11831,6 +11882,23 @@ paths:
                   params:
                     description: params holds all the parameters of this module.
                     type: object
+                    properties:
+                      max_addresses_per_msg:
+                        type: integer
+                        format: int64
+                        description: >-
+                          max_addresses_per_msg caps how many addresses one
+                          MsgSanctionAddresses or
+
+                          MsgUnsanctionAddresses can carry, from any signer including governance.
+                      max_reason_length:
+                        type: integer
+                        format: int64
+                        description: >-
+                          max_reason_length caps the byte length of the reason
+                          on those messages,
+
+                          which keeps gas per message predictable.
                 description: QueryParamsResponse is response type for the Query/Params RPC
                   method.
         default:
@@ -11857,6 +11925,162 @@ paths:
                         value:
                           type: string
                           format: byte
+      tags:
+        - Query
+  /MANTRA-Chain/mantrachain/sanction/v1/sanctioners:
+    get:
+      summary: Sanctioners queries the sanctioner list with roles.
+      operationId: Sanctioners
+      responses:
+        "200":
+          description: A successful response.
+          content:
+            "*/*":
+              schema:
+                type: object
+                properties:
+                  sanctioners:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        address:
+                          type: string
+                        role:
+                          type: string
+                          enum:
+                            - SANCTIONER_ROLE_UNSPECIFIED
+                            - SANCTIONER_ROLE_FULL
+                            - SANCTIONER_ROLE_ADD_ONLY
+                          default: SANCTIONER_ROLE_UNSPECIFIED
+                          description: >-
+                            SanctionerRole defines what a sanctioner is allowed
+                            to do.
+
+                             - SANCTIONER_ROLE_UNSPECIFIED: SANCTIONER_ROLE_UNSPECIFIED is invalid for a sanctioner. In events it
+                            marks an action taken by governance.
+                             - SANCTIONER_ROLE_FULL: SANCTIONER_ROLE_FULL can add and remove sanctioned addresses, and can
+                            revoke an add-only sanctioner.
+                             - SANCTIONER_ROLE_ADD_ONLY: SANCTIONER_ROLE_ADD_ONLY can only add sanctioned addresses.
+                      description: >-
+                        Sanctioner is an address appointed by governance to
+                        change the sanction
+
+                        list without a governance proposal.
+                  pagination:
+                    type: object
+                    properties:
+                      next_key:
+                        type: string
+                        format: byte
+                        description: >-
+                          next_key is the key to be passed to PageRequest.key to
+
+                          query the next page most efficiently. It will be empty if
+
+                          there are no more results.
+                      total:
+                        type: string
+                        format: uint64
+                        title: >-
+                          total is total number of results available if
+                          PageRequest.count_total
+
+                          was set, its value is undefined otherwise
+                    description: >-
+                      PageResponse is to be embedded in gRPC response messages
+                      where the
+
+                      corresponding request message has used PageRequest.
+
+                       message SomeResponse {
+                               repeated Bar results = 1;
+                               PageResponse page = 2;
+                       }
+                description: >-
+                  QuerySanctionersResponse is response type for the
+                  Query/Sanctioners RPC
+
+                  method.
+        default:
+          description: An unexpected error response.
+          content:
+            "*/*":
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                  code:
+                    type: integer
+                    format: int32
+                  message:
+                    type: string
+                  details:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        type_url:
+                          type: string
+                        value:
+                          type: string
+                          format: byte
+      parameters:
+        - name: pagination.key
+          description: |-
+            key is a value returned in PageResponse.next_key to begin
+            querying the next page most efficiently. Only one of offset or key
+            should be set.
+          in: query
+          required: false
+          schema:
+            type: string
+            format: byte
+        - name: pagination.offset
+          description: >-
+            offset is a numeric offset that can be used when key is unavailable.
+
+            It is less efficient than using key. Only one of offset or key should
+
+            be set.
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uint64
+        - name: pagination.limit
+          description: >-
+            limit is the total number of results to be returned in the result
+            page.
+
+            If left empty it will default to a value to be set by each app.
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uint64
+        - name: pagination.count_total
+          description: >-
+            count_total is set to true  to indicate that the result set should
+            include
+
+            a count of the total number of items available for pagination in UIs.
+
+            count_total is only respected when offset is used. It is ignored when key
+
+            is set.
+          in: query
+          required: false
+          schema:
+            type: boolean
+        - name: pagination.reverse
+          description: reverse is set to true if results are to be returned in the
+            descending order.
+          in: query
+          required: false
+          schema:
+            type: boolean
       tags:
         - Query
   "/osmosis/tokenfactory/v1beta1/denoms/factory/{creator}/{subdenom}/authority_metadata":
@@ -55780,6 +56004,23 @@ components:
       description: QueryParamsResponse is response type for the Query/Params RPC method.
     mantrachain.sanction.v1.Params:
       type: object
+      properties:
+        max_addresses_per_msg:
+          type: integer
+          format: int64
+          description: >-
+            max_addresses_per_msg caps how many addresses one
+            MsgSanctionAddresses or
+
+            MsgUnsanctionAddresses can carry, from any signer including governance.
+        max_reason_length:
+          type: integer
+          format: int64
+          description: >-
+            max_reason_length caps the byte length of the reason on those
+            messages,
+
+            which keeps gas per message predictable.
       description: Params defines the parameters for the module.
     mantrachain.sanction.v1.QueryBlacklistResponse:
       type: object
@@ -55810,13 +56051,137 @@ components:
                 was set, its value is undefined otherwise
       description: QueryBlacklistResponse is response type for the Query/Blacklist RPC
         method.
+    mantrachain.sanction.v1.QueryIsSanctionedResponse:
+      type: object
+      properties:
+        sanctioned:
+          type: boolean
+      description: >-
+        QueryIsSanctionedResponse is response type for the Query/IsSanctioned
+        RPC
+
+        method.
     mantrachain.sanction.v1.QueryParamsResponse:
       type: object
       properties:
         params:
           description: params holds all the parameters of this module.
           type: object
+          properties:
+            max_addresses_per_msg:
+              type: integer
+              format: int64
+              description: >-
+                max_addresses_per_msg caps how many addresses one
+                MsgSanctionAddresses or
+
+                MsgUnsanctionAddresses can carry, from any signer including governance.
+            max_reason_length:
+              type: integer
+              format: int64
+              description: >-
+                max_reason_length caps the byte length of the reason on those
+                messages,
+
+                which keeps gas per message predictable.
       description: QueryParamsResponse is response type for the Query/Params RPC method.
+    mantrachain.sanction.v1.QuerySanctionersResponse:
+      type: object
+      properties:
+        sanctioners:
+          type: array
+          items:
+            type: object
+            properties:
+              address:
+                type: string
+              role:
+                type: string
+                enum:
+                  - SANCTIONER_ROLE_UNSPECIFIED
+                  - SANCTIONER_ROLE_FULL
+                  - SANCTIONER_ROLE_ADD_ONLY
+                default: SANCTIONER_ROLE_UNSPECIFIED
+                description: >-
+                  SanctionerRole defines what a sanctioner is allowed to do.
+
+                   - SANCTIONER_ROLE_UNSPECIFIED: SANCTIONER_ROLE_UNSPECIFIED is invalid for a sanctioner. In events it
+                  marks an action taken by governance.
+                   - SANCTIONER_ROLE_FULL: SANCTIONER_ROLE_FULL can add and remove sanctioned addresses, and can
+                  revoke an add-only sanctioner.
+                   - SANCTIONER_ROLE_ADD_ONLY: SANCTIONER_ROLE_ADD_ONLY can only add sanctioned addresses.
+            description: >-
+              Sanctioner is an address appointed by governance to change the
+              sanction
+
+              list without a governance proposal.
+        pagination:
+          type: object
+          properties:
+            next_key:
+              type: string
+              format: byte
+              description: |-
+                next_key is the key to be passed to PageRequest.key to
+                query the next page most efficiently. It will be empty if
+                there are no more results.
+            total:
+              type: string
+              format: uint64
+              title: >-
+                total is total number of results available if
+                PageRequest.count_total
+
+                was set, its value is undefined otherwise
+          description: |-
+            PageResponse is to be embedded in gRPC response messages where the
+            corresponding request message has used PageRequest.
+
+             message SomeResponse {
+                     repeated Bar results = 1;
+                     PageResponse page = 2;
+             }
+      description: |-
+        QuerySanctionersResponse is response type for the Query/Sanctioners RPC
+        method.
+    mantrachain.sanction.v1.Sanctioner:
+      type: object
+      properties:
+        address:
+          type: string
+        role:
+          type: string
+          enum:
+            - SANCTIONER_ROLE_UNSPECIFIED
+            - SANCTIONER_ROLE_FULL
+            - SANCTIONER_ROLE_ADD_ONLY
+          default: SANCTIONER_ROLE_UNSPECIFIED
+          description: >-
+            SanctionerRole defines what a sanctioner is allowed to do.
+
+             - SANCTIONER_ROLE_UNSPECIFIED: SANCTIONER_ROLE_UNSPECIFIED is invalid for a sanctioner. In events it
+            marks an action taken by governance.
+             - SANCTIONER_ROLE_FULL: SANCTIONER_ROLE_FULL can add and remove sanctioned addresses, and can
+            revoke an add-only sanctioner.
+             - SANCTIONER_ROLE_ADD_ONLY: SANCTIONER_ROLE_ADD_ONLY can only add sanctioned addresses.
+      description: |-
+        Sanctioner is an address appointed by governance to change the sanction
+        list without a governance proposal.
+    mantrachain.sanction.v1.SanctionerRole:
+      type: string
+      enum:
+        - SANCTIONER_ROLE_UNSPECIFIED
+        - SANCTIONER_ROLE_FULL
+        - SANCTIONER_ROLE_ADD_ONLY
+      default: SANCTIONER_ROLE_UNSPECIFIED
+      description: >-
+        SanctionerRole defines what a sanctioner is allowed to do.
+
+         - SANCTIONER_ROLE_UNSPECIFIED: SANCTIONER_ROLE_UNSPECIFIED is invalid for a sanctioner. In events it
+        marks an action taken by governance.
+         - SANCTIONER_ROLE_FULL: SANCTIONER_ROLE_FULL can add and remove sanctioned addresses, and can
+        revoke an add-only sanctioner.
+         - SANCTIONER_ROLE_ADD_ONLY: SANCTIONER_ROLE_ADD_ONLY can only add sanctioned addresses.
     osmosis.tokenfactory.Params:
       type: object
       properties:

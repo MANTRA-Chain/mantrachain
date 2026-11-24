@@ -6,8 +6,13 @@ replace (
 	// use cosmos fork of keyring
 	github.com/99designs/keyring => github.com/cosmos/keyring v1.2.0
 
-	// mantra/v0.6.x
-	github.com/cosmos/evm => github.com/MANTRA-Chain/evm v0.6.4-v8-mantra-1
+	// priv-wasm*-sec: carry unreleased CosmWasm security fixes, switch back to CosmWasm/wasmd and
+	// CosmWasm/wasmvm once tagged publicly
+	github.com/CosmWasm/wasmd => github.com/MANTRA-Chain/priv-wasmd-sec-2026-09-10 v0.61.17-rc.4
+	github.com/CosmWasm/wasmvm/v3 => github.com/MANTRA-Chain/priv-wasmvm-sec-2026-09-10/v3 v3.0.10-rc.4
+
+	// evm-internal: carries unreleased security fixes, switch back to MANTRA-Chain/evm once tagged
+	github.com/cosmos/evm => github.com/MANTRA-Chain/evm-internal v0.0.0-20261118072719-0ffad6631eea
 
 	github.com/cosmos/interchain-security/v7 => github.com/cosmos/interchain-security/v7 v7.0.0-20250408210344-06e0dc6bf6d6
 
@@ -53,8 +58,8 @@ require (
 	cosmossdk.io/x/nft v0.2.0
 	cosmossdk.io/x/tx v0.14.0
 	cosmossdk.io/x/upgrade v0.2.0
-	github.com/CosmWasm/wasmd v0.61.15
-	github.com/CosmWasm/wasmvm/v3 v3.0.8
+	github.com/CosmWasm/wasmd v0.61.17-rc.4
+	github.com/CosmWasm/wasmvm/v3 v3.0.10-rc.4
 	github.com/bufbuild/buf v1.46.0
 	github.com/cometbft/cometbft v0.38.23-0.20260422215035-4928b26fd5ba
 	github.com/cosmos/cosmos-db v1.1.3

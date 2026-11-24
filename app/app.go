@@ -53,7 +53,7 @@ import (
 	"github.com/MANTRA-Chain/mantrachain/v8/app/precompiles/distrclaim"
 	queries "github.com/MANTRA-Chain/mantrachain/v8/app/queries"
 	"github.com/MANTRA-Chain/mantrachain/v8/app/upgrades"
-	"github.com/MANTRA-Chain/mantrachain/v8/app/upgrades/v8_9"
+	"github.com/MANTRA-Chain/mantrachain/v8/app/upgrades/v8_9_pre_4"
 	"github.com/MANTRA-Chain/mantrachain/v8/client/docs"
 	sanctionkeeper "github.com/MANTRA-Chain/mantrachain/v8/x/sanction/keeper"
 	sanction "github.com/MANTRA-Chain/mantrachain/v8/x/sanction/module"
@@ -235,7 +235,7 @@ var maccPerms = map[string][]string{
 	erc20types.ModuleName:     {authtypes.Minter, authtypes.Burner},
 }
 
-var Upgrades = []upgrades.Upgrade{v8_9.Upgrade}
+var Upgrades = []upgrades.Upgrade{v8_9_pre_4.Upgrade}
 
 var (
 	_ runtime.AppI            = (*App)(nil)
@@ -546,13 +546,6 @@ func New(
 		authtypes.NewModuleAddress(govtypes.ModuleName).String(),
 	)
 
-	app.SanctionKeeper = sanctionkeeper.NewKeeper(
-		appCodec,
-		runtime.NewKVStoreService(keys[sanctiontypes.StoreKey]),
-		logger,
-		authtypes.NewModuleAddress(govtypes.ModuleName).String(),
-	)
-
 	app.BankKeeper.BaseSendKeeper = app.BankKeeper.SetHooks(
 		banktypes.NewMultiBankHooks(
 			app.TokenFactoryKeeper.Hooks(),
@@ -676,6 +669,20 @@ func New(
 		evmChainID,
 		tracer,
 	).WithDefaultEvmCoinInfo(EVMCoinInfo)
+
+	app.SanctionKeeper = sanctionkeeper.NewKeeper(
+		appCodec,
+		runtime.NewKVStoreService(keys[sanctiontypes.StoreKey]),
+		logger,
+		authtypes.NewModuleAddress(govtypes.ModuleName).String(),
+		app.AccountKeeper,
+		app.EVMKeeper,
+		app.TokenFactoryKeeper,
+	)
+	// Stop coins leaving blacklisted addresses on every path, not only txs
+	// they sign. The restriction is shared by all copies of the bank keeper,
+	// including those already handed to other keepers.
+	app.BankKeeper.AppendSendRestriction(app.SanctionKeeper.SendRestrictionFn)
 
 	// ERC20 Keeper
 	app.Erc20Keeper = erc20keeper.NewKeeper(

@@ -9,4 +9,10 @@ import (
 // x/sanction module sentinel errors
 var (
 	ErrAccountBlacklisted = errorsmod.Register(ModuleName, 500, "Account blacklisted")
+	ErrNotSanctioner      = errorsmod.Register(ModuleName, 501, "signer is not a sanctioner")
+	ErrRoleNotPermitted   = errorsmod.Register(ModuleName, 502, "sanctioner role does not permit this action")
+	ErrProtectedAddress   = errorsmod.Register(ModuleName, 503, "address cannot be sanctioned")
+	ErrTooManyAddresses   = errorsmod.Register(ModuleName, 504, "too many addresses in one message")
+	ErrReasonTooLong      = errorsmod.Register(ModuleName, 505, "reason is too long")
+	ErrInvalidSanctioner  = errorsmod.Register(ModuleName, 506, "invalid sanctioner")
 )

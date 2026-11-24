@@ -1,0 +1,33 @@
+name: 'Setup private MANTRA-Chain module access'
+description: 'Configures git + GOPRIVATE so go can fetch private MANTRA-Chain modules if go.mod needs them'
+inputs:
+  token:
+    description: 'PAT with contents:read on the private MANTRA-Chain module repos (evm-internal, priv-*)'
+    required: true
+runs:
+  using: "composite"
+  steps:
+    - id: detect
+      shell: bash
+      run: |
+        if grep -Eq 'MANTRA-Chain/(evm-internal|priv-)' go.mod; then
+          echo "needed=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "needed=false" >> "$GITHUB_OUTPUT"
+        fi
+    - if: steps.detect.outputs.needed == 'true'
+      shell: bash
+      env:
+        INTERNAL_PACKAGE_TOKEN: ${{ inputs.token }}
+      run: |
+        set -euo pipefail
+        if [ -z "${INTERNAL_PACKAGE_TOKEN}" ]; then
+          echo "::error::token input is empty; private MANTRA-Chain modules cannot be fetched"
+          exit 1
+        fi
+        for repo in evm-internal priv-wasmd-sec-2026-09-10 priv-wasmvm-sec-2026-09-10; do
+          git config --global \
+            url."https://x-access-token:${INTERNAL_PACKAGE_TOKEN}@github.com/MANTRA-Chain/${repo}".insteadOf \
+            "https://github.com/MANTRA-Chain/${repo}"
+        done
+        echo "GOPRIVATE=github.com/MANTRA-Chain/evm-internal,github.com/MANTRA-Chain/priv-*" >> "$GITHUB_ENV"

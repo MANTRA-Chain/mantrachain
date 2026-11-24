@@ -137,6 +137,7 @@ func (s *IntegrationTestSuite) TestSanction() {
 	s.testRemoveFromBlacklist()
 	s.testAuthzGranterBlacklist()
 	s.testFeeGranterBlacklist()
+	s.testSanctionerFastPath()
 }
 
 func (s *IntegrationTestSuite) TestWasm() {

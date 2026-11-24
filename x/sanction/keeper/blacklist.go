@@ -3,46 +3,26 @@ package keeper
 import (
 	"context"
 
-	errorsmod "cosmossdk.io/errors"
-	sdkerrors "github.com/cosmos/cosmos-sdk/types/errors"
+	"github.com/MANTRA-Chain/mantrachain/v8/x/sanction/types"
+	sdk "github.com/cosmos/cosmos-sdk/types"
 )
 
-// AddToBlacklist adds each of the given accounts to the blacklist, returning
-// an error if any of them is already blacklisted.
-func (k Keeper) AddToBlacklist(ctx context.Context, accounts []string) error {
-	for _, account := range accounts {
-		hasAccount, err := k.BlacklistAccounts.Has(ctx, account)
-		if err != nil {
-			return err
-		}
-		if hasAccount {
-			return errorsmod.Wrapf(sdkerrors.ErrInvalidRequest, "account %s has already been blacklisted", account)
-		}
-
-		if err := k.BlacklistAccounts.Set(ctx, account); err != nil {
-			return err
-		}
-	}
-
-	return nil
+// IsSanctioned reports whether addr is on the sanction list.
+func (k Keeper) IsSanctioned(ctx context.Context, addr string) (bool, error) {
+	return k.BlacklistAccounts.Has(ctx, addr)
 }
 
-// RemoveFromBlacklist removes each of the given accounts from the blacklist,
-// returning an error if any of them is not currently blacklisted.
-func (k Keeper) RemoveFromBlacklist(ctx context.Context, accounts []string) error {
-	for _, account := range accounts {
-		hasAccount, err := k.BlacklistAccounts.Has(ctx, account)
-		if err != nil {
-			return err
-		}
-		if !hasAccount {
-			return errorsmod.Wrapf(sdkerrors.ErrInvalidRequest, "blacklist account %s is not blacklisted", account)
-		}
-
-		if err := k.BlacklistAccounts.Remove(ctx, account); err != nil {
-			return err
-		}
+// emitListChanged emits one event for a message that changed the list. It
+// emits nothing if no address changed.
+func (k Keeper) emitListChanged(ctx context.Context, addrs []string, sanctioned bool, actor string, role types.SanctionerRole, reason string) error {
+	if len(addrs) == 0 {
+		return nil
 	}
-
-	return nil
+	return sdk.UnwrapSDKContext(ctx).EventManager().EmitTypedEvent(&types.EventSanctionListChanged{
+		Addresses:  addrs,
+		Sanctioned: sanctioned,
+		Actor:      actor,
+		ActorRole:  role,
+		Reason:     reason,
+	})
 }

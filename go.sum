@@ -87,10 +87,6 @@ github.com/Azure/go-ansiterm v0.0.0-20230124172434-306776ec8161 h1:L/gRVlceqvL25
 github.com/Azure/go-ansiterm v0.0.0-20230124172434-306776ec8161/go.mod h1:xomTg63KZ2rFqZQzSB4Vz2SUXa1BpHTVz9L5PTmPC4E=
 github.com/BurntSushi/toml v0.3.1/go.mod h1:xHWCNGjB5oqiDr8zfno3MHue2Ht5sIBksp03qcyfWMU=
 github.com/BurntSushi/xgb v0.0.0-20160522181843-27f122750802/go.mod h1:IVnqGOEym/WlBOVXweHU+Q+/VP0lqqI8lqeDx9IjBqo=
-github.com/CosmWasm/wasmd v0.61.15 h1:xscq+AH5yqr4dnjH5SpJ+GD95NGwEcnyjHm/OCy0Vuk=
-github.com/CosmWasm/wasmd v0.61.15/go.mod h1:zXHAK+9Kml6ZZr+Dkju+I6rz+DeVbEiH3kDT/Ftb+90=
-github.com/CosmWasm/wasmvm/v3 v3.0.8 h1:RwucGylWvzHH4Bh7fwMcQf7ta7rJvh4qXW1wU06X/Z8=
-github.com/CosmWasm/wasmvm/v3 v3.0.8/go.mod h1:oknpb1bFERvvKcY7vHRp1F/Y/z66xVrsl7n9uWkOAlM=
 github.com/DataDog/datadog-go v3.2.0+incompatible/go.mod h1:LButxg5PwREeZtORoXG3tL4fMGNddJ+vMq1mwgfaqoQ=
 github.com/DataDog/datadog-go v4.8.3+incompatible h1:fNGaYSuObuQb5nzeTQqowRAd9bpDIRRV4/gUtIBjh8Q=
 github.com/DataDog/datadog-go v4.8.3+incompatible/go.mod h1:LButxg5PwREeZtORoXG3tL4fMGNddJ+vMq1mwgfaqoQ=
@@ -111,8 +107,12 @@ github.com/MANTRA-Chain/cosmos-sdk v0.53.6-v8-mantra-1 h1:BR6XgwRjgdOhPzVdqh1E4k
 github.com/MANTRA-Chain/cosmos-sdk v0.53.6-v8-mantra-1/go.mod h1:5GLMySIqGT5NBxdkpjgRbD1n+gzcO9/TmtDo9b0J8xU=
 github.com/MANTRA-Chain/cosmos-sdk/api v0.0.0-20260402055312-eca3f45af560 h1:jIGUazddAlq06l1XBIPqHGUidADxZcL8/LxLGoEFnZU=
 github.com/MANTRA-Chain/cosmos-sdk/api v0.0.0-20260402055312-eca3f45af560/go.mod h1:VIH3FLXQ2KWCkzkqXSThA9npvg0LgSBxBRzVSRoJWeg=
-github.com/MANTRA-Chain/evm v0.6.4-v8-mantra-1 h1:e7Eo9yLqfh96YUxy8JxCyFOFLWLHOaDaSWYR9cJJeeU=
-github.com/MANTRA-Chain/evm v0.6.4-v8-mantra-1/go.mod h1:9GeaJM3zaqz3T7HJeQ1aHge/5npxsxlVu1GekDqMals=
+github.com/MANTRA-Chain/evm-internal v0.0.0-20261118072719-0ffad6631eea h1:LxrwV3PLLbV84unja3NIbjZo/STdDkWlMMnRcEloCsU=
+github.com/MANTRA-Chain/evm-internal v0.0.0-20261118072719-0ffad6631eea/go.mod h1:9GeaJM3zaqz3T7HJeQ1aHge/5npxsxlVu1GekDqMals=
+github.com/MANTRA-Chain/priv-wasmd-sec-2026-09-10 v0.61.17-rc.4 h1:M8QrPPbeBAxItb2iVAvJtb87nB3I55OP5X0KkMzTWUw=
+github.com/MANTRA-Chain/priv-wasmd-sec-2026-09-10 v0.61.17-rc.4/go.mod h1:5K2zHbtiqvNkLnM2wn1VKPsNB3lnTDkSNMsqAkewLdU=
+github.com/MANTRA-Chain/priv-wasmvm-sec-2026-09-10/v3 v3.0.10-rc.4 h1:/OIvmss+qAUwcboLn0jKQcbeVJitFLDzPOu6btn6hlQ=
+github.com/MANTRA-Chain/priv-wasmvm-sec-2026-09-10/v3 v3.0.10-rc.4/go.mod h1:oknpb1bFERvvKcY7vHRp1F/Y/z66xVrsl7n9uWkOAlM=
 github.com/Microsoft/go-winio v0.6.2 h1:F2VQgta7ecxGYO8k3ZZz3RS8fVIXVxONVUPlNERoyfY=
 github.com/Microsoft/go-winio v0.6.2/go.mod h1:yd8OoFMLzJbo9gZq8j5qaps8bJ9aShtEA8Ipt1oGCvU=
 github.com/Microsoft/hcsshim v0.12.7 h1:MP6R1spmjxTE4EU4J3YsrTxn8CjvN9qwjTKJXldFaRg=

@@ -1,4 +1,4 @@
-package v8_9
+package v8_9_pre_4
 
 import (
 	"context"
@@ -15,6 +15,14 @@ import (
 // CreateUpgradeHandler removes the interchain accounts module. Its stores are
 // deleted by the store loader (see Upgrade.StoreUpgrades); the handler removes
 // the state it left in other modules' stores, then runs module migrations.
+// x/sanction moves from consensus version 1 to 2: params get their defaults,
+// existing blacklist entries are kept but lose any EIP-7702 delegation, and
+// the five x/circuit super admins are appointed as full sanctioners.
+//
+// On a chain that already ran the v8.9.0-pre.1 upgrade (Dukong), every step is
+// a no-op: the interchain accounts stores are no longer mounted, so the store
+// loader has nothing to delete, RemoveICAState finds no keys, and x/sanction is
+// already at version 2.
 func CreateUpgradeHandler(
 	mm *module.Manager,
 	configurator module.Configurator,
@@ -23,7 +31,7 @@ func CreateUpgradeHandler(
 ) upgradetypes.UpgradeHandler {
 	return func(c context.Context, plan upgradetypes.Plan, vm module.VersionMap) (module.VersionMap, error) {
 		ctx := sdk.UnwrapSDKContext(c)
-		ctx.Logger().Info("Starting v8.9.0 upgrade...")
+		ctx.Logger().Info("Starting " + UpgradeName + " upgrade...")
 
 		ctx.Logger().Info("Removing interchain accounts module state...")
 		removed := RemoveICAState(ctx, storekeys, vm)
@@ -34,7 +42,7 @@ func CreateUpgradeHandler(
 			return vm, err
 		}
 
-		ctx.Logger().Info("Upgrade v8.9.0 complete")
+		ctx.Logger().Info("Upgrade " + UpgradeName + " complete")
 		return vm, nil
 	}
 }

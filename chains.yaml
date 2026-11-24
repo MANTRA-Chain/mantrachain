@@ -3,6 +3,9 @@
   github-organization: MANTRA-Chain
   github-repo: mantrachain
   dockerfile: cosmos
+  # wasmd/wasmvm are replaced with private forks that publish no release assets;
+  # take libwasmvm_muslc from the Go module instead.
+  wasmvm-from-module: true
   build-target: |
     LEDGER_ENABLED=true BUILD_TAGS='muslc osusergo' LINK_STATICALLY=true make build
   binaries:

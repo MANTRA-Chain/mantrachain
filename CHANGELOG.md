@@ -4,6 +4,12 @@
 
 - feat: remove interchain accounts module ([#713](https://github.com/MANTRA-Chain/mantrachain/pull/713)).
 
+### FEATURES
+
+- feat: replace the v8.9.0-pre.1 upgrade handler with v8.9.0-pre.3 and bump evm, wasmd and wasmvm for unreleased security fixes.
+
+- feat: add sanctioners to x/sanction for fast-path sanctioning ([#712](https://github.com/MANTRA-Chain/mantrachain/pull/712))
+
 ## v8.8.0
 
 *Nov 6, 2026*

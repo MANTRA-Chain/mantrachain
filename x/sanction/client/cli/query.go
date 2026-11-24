@@ -23,6 +23,8 @@ func GetQueryCmd() *cobra.Command {
 	cmd.AddCommand(
 		GetParams(),
 		GetBlacklist(),
+		GetSanctioners(),
+		GetIsSanctioned(),
 	)
 
 	return cmd
