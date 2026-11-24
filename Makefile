@@ -148,13 +148,13 @@ build-linux:
 build-image: modcache
 	DOCKER_BUILDKIT=1 docker build -f Dockerfile -t mantra-chain/mantrachain .
 
-# Stage the private modules (evm-internal and the patched wasmd/wasmvm) for
-# builds that run without git credentials (the goreleaser container, the docker
-# build). Module cache paths escape capitals as !lower.
+# Stage the private modules go.mod pins (the MANTRA-Chain *-internal and priv-*
+# repos) for builds that run without git credentials (the goreleaser container,
+# the docker build). Module cache paths escape capitals as !lower.
 PRIV_MODCACHE := .modcache/github.com/!m!a!n!t!r!a-!chain
-PRIV_MODULES := evm-internal priv-wasmd-sec-2026-09-10 priv-wasmvm-sec-2026-09-10
+PRIV_MODULES := $(shell grep -oE 'MANTRA-Chain/([a-z0-9-]+-internal|priv-[a-z0-9-]+)' go.mod | cut -d/ -f2 | sort -u)
 modcache:
-	GOPRIVATE='github.com/MANTRA-Chain/evm-internal,github.com/MANTRA-Chain/priv-*' go mod download
+	GOPRIVATE='github.com/MANTRA-Chain/*-internal,github.com/MANTRA-Chain/priv-*' go mod download
 	rm -rf .modcache && mkdir -p '$(PRIV_MODCACHE)'
 	cp -r $(foreach m,$(PRIV_MODULES),'$(shell go env GOMODCACHE)/cache/download/github.com/!m!a!n!t!r!a-!chain/$(m)') '$(PRIV_MODCACHE)/'
 

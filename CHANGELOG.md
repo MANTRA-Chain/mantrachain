@@ -1,14 +1,21 @@
 ## [unreleased]
 
+### FEATURES
+
+- feat: replace the v8.9.0-pre.4 upgrade handler with v8.10.0-pre.1, a no-op on chains that already ran v8.9.0-pre.4, and bump evm, cosmos-sdk and cometbft for unreleased security fixes and the Osaka MODEXP and P256VERIFY precompiles.
+
+## v8.9.0-pre.4
+
+*Nov 18, 2026*
+
 ### STATE BREAKING
 
 - feat: remove interchain accounts module ([#713](https://github.com/MANTRA-Chain/mantrachain/pull/713)).
 
 ### FEATURES
 
-- feat: replace the v8.9.0-pre.1 upgrade handler with v8.9.0-pre.3 and bump evm, wasmd and wasmvm for unreleased security fixes.
-
-- feat: add sanctioners to x/sanction for fast-path sanctioning ([#712](https://github.com/MANTRA-Chain/mantrachain/pull/712))
+- feat: replace the v8.8.0 upgrade handler with v8.9.0-pre.4 and bump evm, wasmd and wasmvm for unreleased security fixes.
+- feat: add sanctioners to x/sanction for fast-path sanctioning ([#712](https://github.com/MANTRA-Chain/mantrachain/pull/712)).
 
 ## v8.8.0
 

@@ -1,4 +1,4 @@
-package v8_9_pre_4
+package v8_10_pre_1
 
 import (
 	"context"
@@ -19,10 +19,11 @@ import (
 // existing blacklist entries are kept but lose any EIP-7702 delegation, and
 // the five x/circuit super admins are appointed as full sanctioners.
 //
-// On a chain that already ran the v8.9.0-pre.1 upgrade (Dukong), every step is
-// a no-op: the interchain accounts stores are no longer mounted, so the store
-// loader has nothing to delete, RemoveICAState finds no keys, and x/sanction is
-// already at version 2.
+// It is the v8.9.0-pre.4 handler under the next name, so chains still on v8.8.0
+// can upgrade straight to v8.10.0-pre.1. On mainnet and Dukong, which already
+// ran v8.9.0-pre.4, every step is a no-op: the interchain accounts stores are
+// no longer mounted, so the store loader has nothing to delete, RemoveICAState
+// finds no keys, and x/sanction is already at version 2.
 func CreateUpgradeHandler(
 	mm *module.Manager,
 	configurator module.Configurator,

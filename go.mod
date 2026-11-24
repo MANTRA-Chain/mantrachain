@@ -12,7 +12,7 @@ replace (
 	github.com/CosmWasm/wasmvm/v3 => github.com/MANTRA-Chain/priv-wasmvm-sec-2026-09-10/v3 v3.0.10-rc.4
 
 	// evm-internal: carries unreleased security fixes, switch back to MANTRA-Chain/evm once tagged
-	github.com/cosmos/evm => github.com/MANTRA-Chain/evm-internal v0.0.0-20261118072719-0ffad6631eea
+	github.com/cosmos/evm => github.com/MANTRA-Chain/evm-internal v0.0.0-20261123012432-99764ce55fac
 
 	github.com/cosmos/interchain-security/v7 => github.com/cosmos/interchain-security/v7 v7.0.0-20250408210344-06e0dc6bf6d6
 
@@ -36,10 +36,11 @@ replace (
 
 replace (
 	cosmossdk.io/api => github.com/MANTRA-Chain/cosmos-sdk/api v0.0.0-20260402055312-eca3f45af560
+	github.com/cometbft/cometbft => github.com/MANTRA-Chain/cometbft-internal v0.0.0-20261123175503-d8b3e66d9420
 	// Direct cosmos-sdk branch link: https://github.com/MANTRA-Chain/cosmos-sdk/tree/mantra/v0.53.6, current branch: mantra/v0.53.6
 	// Direct commit link: https://github.com/MANTRA-Chain/cosmos-sdk/tree/eca3f45af56019d6e184b795b8216c447040f84c
 	// Direct tag link: https://github.com/MANTRA-Chain/cosmos-sdk/tree/v0.53.6-v8-mantra-1
-	github.com/cosmos/cosmos-sdk => github.com/MANTRA-Chain/cosmos-sdk v0.53.6-v8-mantra-1
+	github.com/cosmos/cosmos-sdk => github.com/MANTRA-Chain/cosmos-sdk-internal v0.0.0-20261123020124-ad6925d84194
 )
 
 require (
@@ -61,7 +62,7 @@ require (
 	github.com/CosmWasm/wasmd v0.61.17-rc.4
 	github.com/CosmWasm/wasmvm/v3 v3.0.10-rc.4
 	github.com/bufbuild/buf v1.46.0
-	github.com/cometbft/cometbft v0.38.23-0.20260422215035-4928b26fd5ba
+	github.com/cometbft/cometbft v0.38.26
 	github.com/cosmos/cosmos-db v1.1.3
 	github.com/cosmos/cosmos-proto v1.0.0-beta.5
 	github.com/cosmos/cosmos-sdk v0.53.6
@@ -168,6 +169,7 @@ require (
 	github.com/cenkalti/backoff/v4 v4.3.0 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/chzyer/readline v1.5.1 // indirect
+	github.com/cloudflare/circl v1.6.3 // indirect
 	github.com/cloudwego/base64x v0.1.6 // indirect
 	github.com/cncf/xds/go v0.0.0-20260202195803-dba9d589def2 // indirect
 	github.com/cockroachdb/apd/v2 v2.0.2 // indirect
