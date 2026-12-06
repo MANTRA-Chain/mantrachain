@@ -8,8 +8,7 @@ env:
 
 before:
   hooks:
-    # scripts/libwasmvm.sh reads the archive out of the module cache
-    - go mod download github.com/CosmWasm/wasmvm/v3
+    - wget https://github.com/CosmWasm/wasmvm/releases/download/{{ .Env.COSMWASM_VERSION }}/checksums.txt -O /tmp/checksums.txt
 
 builds:
   - id: mantrachaind-darwin-amd64
@@ -17,9 +16,6 @@ builds:
     binary: mantrachaind
     hooks:
       pre:
-        # no libwasmvmstatic_darwin.a in the module, so darwin needs a public
-        # release -- which the private rc tags do not have
-        - wget https://github.com/CosmWasm/wasmvm/releases/download/{{ .Env.COSMWASM_VERSION }}/checksums.txt -O /tmp/checksums.txt
         - wget https://github.com/CosmWasm/wasmvm/releases/download/{{ .Env.COSMWASM_VERSION }}/libwasmvmstatic_darwin.a -O /lib/libwasmvmstatic_darwin.a
         # verify checksum
         - sha256sum /lib/libwasmvmstatic_darwin.a | grep $(cat /tmp/checksums.txt | grep libwasmvmstatic_darwin | cut -d ' ' -f 1) || exit 1
@@ -53,9 +49,6 @@ builds:
     binary: mantrachaind
     hooks:
       pre:
-        # no libwasmvmstatic_darwin.a in the module, so darwin needs a public
-        # release -- which the private rc tags do not have
-        - wget https://github.com/CosmWasm/wasmvm/releases/download/{{ .Env.COSMWASM_VERSION }}/checksums.txt -O /tmp/checksums.txt
         - wget https://github.com/CosmWasm/wasmvm/releases/download/{{ .Env.COSMWASM_VERSION }}/libwasmvmstatic_darwin.a -O /lib/libwasmvmstatic_darwin.a
         # verify checksum
         - sha256sum /lib/libwasmvmstatic_darwin.a | grep $(cat /tmp/checksums.txt | grep libwasmvmstatic_darwin | cut -d ' ' -f 1) || exit 1
@@ -89,8 +82,10 @@ builds:
     binary: mantrachaind
     hooks:
       pre:
-        - apk add --update linux-headers xz
-        - sh scripts/libwasmvm.sh x86_64
+        - apk add --update linux-headers
+        - wget https://github.com/CosmWasm/wasmvm/releases/download/{{ .Env.COSMWASM_VERSION }}/libwasmvm_muslc.x86_64.a -O /lib/libwasmvm_muslc.x86_64.a
+        # verify checksum
+        - sha256sum /lib/libwasmvm_muslc.x86_64.a | grep $(cat /tmp/checksums.txt | grep libwasmvm_muslc.x86_64 | cut -d ' ' -f 1) || exit 1
     goos:
       - linux
     goarch:
@@ -121,8 +116,10 @@ builds:
     binary: mantrachaind
     hooks:
       pre:
-        - apk add --update linux-headers xz
-        - sh scripts/libwasmvm.sh aarch64
+        - apk add --update linux-headers
+        - wget https://github.com/CosmWasm/wasmvm/releases/download/{{ .Env.COSMWASM_VERSION }}/libwasmvm_muslc.aarch64.a -O /lib/libwasmvm_muslc.aarch64.a
+        # verify checksum
+        - sha256sum /lib/libwasmvm_muslc.aarch64.a | grep $(cat /tmp/checksums.txt | grep libwasmvm_muslc.aarch64 | cut -d ' ' -f 1) || exit 1
     goos:
       - linux
     goarch:

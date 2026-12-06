@@ -38,13 +38,10 @@ jobs:
             runner: ubuntu-24.04-arm
             docker-platform: linux/arm64
             cross: false
-          # EMBARGO: the private wasmvm rc tags have no public release, so the
-          # darwin pre-hook 404s. Restore with the darwin builds in
-          # scripts/ci-goreleaser/.goreleaser.yaml once the fix is public.
-          # - name: MacOS x86_64 and aarch64
-          #   ids: mantrachaind-darwin-amd64,mantrachaind-darwin-arm64
-          #   runner: ubuntu-latest
-          #   cross: true
+          - name: MacOS x86_64 and aarch64
+            ids: mantrachaind-darwin-amd64,mantrachaind-darwin-arm64
+            runner: ubuntu-latest
+            cross: true
 
     steps:
       # Inline copy of jlumbroso/free-disk-space: the repo moved to
@@ -75,9 +72,6 @@ jobs:
         with:
           fetch-depth: 0
           ref: ${{ github.event.inputs.release_tag || github.ref }}
-      - uses: ./.github/actions/setup-internal-packages
-        with:
-          token: ${{ secrets.INTERNAL_PACKAGE_TOKEN }}
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
@@ -95,7 +89,6 @@ jobs:
           GORELEASER_CROSS_DISABLE: ${{ !matrix.platform.cross }}
           GORELEASER_PLATFORM: ${{ matrix.platform.docker-platform || 'linux/amd64' }}
           GORELEASER_SNAPSHOT: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
-          INTERNAL_PACKAGE_TOKEN: ${{ secrets.INTERNAL_PACKAGE_TOKEN }}
 
       - name: Install rcodesign
         if: matrix.platform.cross == true && github.event_name != 'pull_request'
@@ -192,9 +185,6 @@ jobs:
         with:
           fetch-depth: 0
           ref: ${{ github.event.inputs.release_tag || github.ref }}
-      - uses: ./.github/actions/setup-internal-packages
-        with:
-          token: ${{ secrets.INTERNAL_PACKAGE_TOKEN }}
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
@@ -226,7 +216,6 @@ jobs:
           GORELEASER_CONFIG: ./scripts/ci-goreleaser/.goreleaser.yaml
           GPG_PASSWORD: ${{ secrets.MANTRACHAIN_GPG_PASSPHRASE }}
           GPG_FINGERPRINT: ${{ vars.MANTRACHAIN_GPG_FINGERPRINT }}
-          INTERNAL_PACKAGE_TOKEN: ${{ secrets.INTERNAL_PACKAGE_TOKEN }}
       - name: Generate SLSA provenance
         uses: actions/attest-build-provenance@v3
         with:

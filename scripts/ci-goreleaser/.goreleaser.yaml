@@ -3,29 +3,27 @@ version: 2
 project_name: mantrachaind
 
 builds:
-  # EMBARGO: dropped with the darwin matrix entry in release.yml -- the post
-  # hook copies each id out of dist-merged, so an unbuilt id fails the release.
-  # - id: mantrachaind-darwin-amd64
-  #   main: ./scripts/ci-goreleaser/goreleaser.go
-  #   binary: mantrachaind
-  #   goos:
-  #     - darwin
-  #   goarch:
-  #     - amd64
-  #   hooks:
-  #     post:
-  #       - ./scripts/ci-goreleaser/.goreleaser_hook.sh {{ .Arch }} {{ .Os }} {{ .ProjectName }}
-  #
-  # - id: mantrachaind-darwin-arm64
-  #   main: ./scripts/ci-goreleaser/goreleaser.go
-  #   binary: mantrachaind
-  #   goos:
-  #     - darwin
-  #   goarch:
-  #     - arm64
-  #   hooks:
-  #     post:
-  #       - ./scripts/ci-goreleaser/.goreleaser_hook.sh {{ .Arch }} {{ .Os }} {{ .ProjectName }}
+  - id: mantrachaind-darwin-amd64
+    main: ./scripts/ci-goreleaser/goreleaser.go
+    binary: mantrachaind
+    goos:
+      - darwin
+    goarch:
+      - amd64
+    hooks:
+      post:
+        - ./scripts/ci-goreleaser/.goreleaser_hook.sh {{ .Arch }} {{ .Os }} {{ .ProjectName }}
+
+  - id: mantrachaind-darwin-arm64
+    main: ./scripts/ci-goreleaser/goreleaser.go
+    binary: mantrachaind
+    goos:
+      - darwin
+    goarch:
+      - arm64
+    hooks:
+      post:
+        - ./scripts/ci-goreleaser/.goreleaser_hook.sh {{ .Arch }} {{ .Os }} {{ .ProjectName }}
 
   - id: mantrachaind-linux-amd64
     main: ./scripts/ci-goreleaser/goreleaser.go
@@ -54,9 +52,8 @@ archives:
     builds:
       - mantrachaind-linux-amd64
       - mantrachaind-linux-arm64
-      # EMBARGO: restore with the darwin builds above
-      # - mantrachaind-darwin-amd64
-      # - mantrachaind-darwin-arm64
+      - mantrachaind-darwin-amd64
+      - mantrachaind-darwin-arm64
     name_template: "{{.ProjectName}}-{{ .Version }}-{{ .Os }}-{{ .Arch }}"
     format: tar.gz
     files:
@@ -65,9 +62,8 @@ archives:
     builds:
       - mantrachaind-linux-amd64
       - mantrachaind-linux-arm64
-      # EMBARGO: restore with the darwin builds above
-      # - mantrachaind-darwin-amd64
-      # - mantrachaind-darwin-arm64
+      - mantrachaind-darwin-amd64
+      - mantrachaind-darwin-arm64
     name_template: "{{.ProjectName}}-{{ .Version }}-{{ .Os }}-{{ .Arch }}"
     format: binary
     files:

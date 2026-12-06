@@ -6,13 +6,7 @@ replace (
 	// use cosmos fork of keyring
 	github.com/99designs/keyring => github.com/cosmos/keyring v1.2.0
 
-	// priv-wasm*-sec: carry unreleased CosmWasm security fixes, switch back to CosmWasm/wasmd and
-	// CosmWasm/wasmvm once tagged publicly
-	github.com/CosmWasm/wasmd => github.com/MANTRA-Chain/priv-wasmd-sec-2026-09-10 v0.61.17-rc.4
-	github.com/CosmWasm/wasmvm/v3 => github.com/MANTRA-Chain/priv-wasmvm-sec-2026-09-10/v3 v3.0.10-rc.4
-
-	// evm-internal: carries unreleased security fixes, switch back to MANTRA-Chain/evm once tagged
-	github.com/cosmos/evm => github.com/MANTRA-Chain/evm-internal v0.0.0-20261123012432-99764ce55fac
+	github.com/cosmos/evm => github.com/MANTRA-Chain/evm v0.6.6-v8-mantra-1
 
 	github.com/cosmos/interchain-security/v7 => github.com/cosmos/interchain-security/v7 v7.0.0-20250408210344-06e0dc6bf6d6
 
@@ -36,11 +30,10 @@ replace (
 
 replace (
 	cosmossdk.io/api => github.com/MANTRA-Chain/cosmos-sdk/api v0.0.0-20260402055312-eca3f45af560
-	github.com/cometbft/cometbft => github.com/MANTRA-Chain/cometbft-internal v0.0.0-20261123175503-d8b3e66d9420
-	// Direct cosmos-sdk branch link: https://github.com/MANTRA-Chain/cosmos-sdk/tree/mantra/v0.53.6, current branch: mantra/v0.53.6
-	// Direct commit link: https://github.com/MANTRA-Chain/cosmos-sdk/tree/eca3f45af56019d6e184b795b8216c447040f84c
-	// Direct tag link: https://github.com/MANTRA-Chain/cosmos-sdk/tree/v0.53.6-v8-mantra-1
-	github.com/cosmos/cosmos-sdk => github.com/MANTRA-Chain/cosmos-sdk-internal v0.0.0-20261123020124-ad6925d84194
+	// Direct cosmos-sdk branch link: https://github.com/MANTRA-Chain/cosmos-sdk/tree/mantra/v0.53.9, current branch: mantra/v0.53.9
+	// Direct commit link: https://github.com/MANTRA-Chain/cosmos-sdk/tree/ca8fe87b01da02eba39fbdbe5a86682546f34b97
+	// Direct tag link: https://github.com/MANTRA-Chain/cosmos-sdk/tree/v0.53.9-v8-mantra-1
+	github.com/cosmos/cosmos-sdk => github.com/MANTRA-Chain/cosmos-sdk v0.53.9-v8-mantra-1
 )
 
 require (
@@ -59,14 +52,14 @@ require (
 	cosmossdk.io/x/nft v0.2.0
 	cosmossdk.io/x/tx v0.14.0
 	cosmossdk.io/x/upgrade v0.2.0
-	github.com/CosmWasm/wasmd v0.61.17-rc.4
-	github.com/CosmWasm/wasmvm/v3 v3.0.10-rc.4
+	github.com/CosmWasm/wasmd v0.61.17
+	github.com/CosmWasm/wasmvm/v3 v3.0.10
 	github.com/bufbuild/buf v1.46.0
-	github.com/cometbft/cometbft v0.38.26
+	github.com/cometbft/cometbft v0.38.27
 	github.com/cosmos/cosmos-db v1.1.3
 	github.com/cosmos/cosmos-proto v1.0.0-beta.5
-	github.com/cosmos/cosmos-sdk v0.53.6
-	github.com/cosmos/evm v0.6.0
+	github.com/cosmos/cosmos-sdk v0.53.9
+	github.com/cosmos/evm v0.6.6
 	github.com/cosmos/go-bip39 v1.0.0
 	github.com/cosmos/gogoproto v1.7.2
 	github.com/cosmos/ibc-apps/modules/rate-limiting/v10 v10.1.0
@@ -164,8 +157,8 @@ require (
 	github.com/bufbuild/protoplugin v0.0.0-20240911180120-7bb73e41a54a // indirect
 	github.com/bufbuild/protovalidate-go v0.7.3-0.20241015162221-1446f1e1d576 // indirect
 	github.com/bytedance/gopkg v0.1.3 // indirect
-	github.com/bytedance/sonic v1.15.0 // indirect
-	github.com/bytedance/sonic/loader v0.5.0 // indirect
+	github.com/bytedance/sonic v1.15.5 // indirect
+	github.com/bytedance/sonic/loader v0.5.3 // indirect
 	github.com/cenkalti/backoff/v4 v4.3.0 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/chzyer/readline v1.5.1 // indirect

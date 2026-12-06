@@ -145,18 +145,8 @@ build-arm:
 	GOOS=darwin GOARCH=arm64 $(MAKE) build
 build-linux:
 	GOOS=linux GOARCH=$(if $(findstring aarch64,$(shell uname -m)) || $(findstring arm64,$(shell uname -m)),arm64,amd64) $(MAKE) build
-build-image: modcache
+build-image:
 	DOCKER_BUILDKIT=1 docker build -f Dockerfile -t mantra-chain/mantrachain .
-
-# Stage the private modules go.mod pins (the MANTRA-Chain *-internal and priv-*
-# repos) for builds that run without git credentials (the goreleaser container,
-# the docker build). Module cache paths escape capitals as !lower.
-PRIV_MODCACHE := .modcache/github.com/!m!a!n!t!r!a-!chain
-PRIV_MODULES := $(shell grep -oE 'MANTRA-Chain/([a-z0-9-]+-internal|priv-[a-z0-9-]+)' go.mod | cut -d/ -f2 | sort -u)
-modcache:
-	GOPRIVATE='github.com/MANTRA-Chain/*-internal,github.com/MANTRA-Chain/priv-*' go mod download
-	rm -rf .modcache && mkdir -p '$(PRIV_MODCACHE)'
-	cp -r $(foreach m,$(PRIV_MODULES),'$(shell go env GOMODCACHE)/cache/download/github.com/!m!a!n!t!r!a-!chain/$(m)') '$(PRIV_MODCACHE)/'
 
 build: BIN=$(BUILDDIR)/mantrachaind
 install: BIN=$(or $(shell go env GOBIN),$(shell go env GOPATH)/bin)/mantrachaind
@@ -214,18 +204,13 @@ ifndef GITHUB_TOKEN
 MISSING_TOKEN := GITHUB_TOKEN
 endif
 
-# The goreleaser container has no credentials for the private modules, so it
-# reads them from the `make modcache` staging directory.
-GORELEASER_GOPROXY := file:///go/src/mantrachaind/.modcache,https://proxy.golang.org,direct
-
 ifeq ($(strip $(MISSING_TOKEN)),)
-release: modcache
+release:
 	docker run \
 		--rm \
 		-e GOTOOLCHAIN=auto \
 		-e GITHUB_TOKEN=$(GITHUB_TOKEN) \
 		-e COSMWASM_VERSION=$(COSMWASM_VERSION) \
-		-e GOPROXY=$(GORELEASER_GOPROXY) \
 		-e GPG_PASSWORD=$(GPG_PASSWORD) \
 		-e GPG_FINGERPRINT=$(GPG_FINGERPRINT) \
 		-e CMT_VERSION=$(CMT_VERSION) \
@@ -245,12 +230,11 @@ endif
 
 # uses goreleaser to create static binaries for linux and darwin on local machine
 # platform is set because not setting it results in broken builds for linux-amd64
-goreleaser-build-local: modcache
+goreleaser-build-local:
 	docker run \
 		--rm \
 		-e GOTOOLCHAIN=auto \
 		-e COSMWASM_VERSION=$(COSMWASM_VERSION) \
-		-e GOPROXY=$(GORELEASER_GOPROXY) \
 		-e CMT_VERSION=$(CMT_VERSION) \
 		-e REPO_OWNER=$(REPO_OWNER) \
 		-e REPO_NAME=$(REPO_NAME) \
@@ -264,7 +248,7 @@ goreleaser-build-local: modcache
 		--timeout 90m \
 		--verbose
 
-.PHONY: build build-linux lint release modcache build-image goreleaser-build-local
+.PHONY: build build-linux lint release
 
 ###############################################################################
 ###                           Mocks                            		    ###
