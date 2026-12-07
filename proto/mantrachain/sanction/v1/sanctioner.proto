@@ -1,0 +1,25 @@
+syntax = "proto3";
+package mantrachain.sanction.v1;
+
+import "cosmos_proto/cosmos.proto";
+
+option go_package = "github.com/MANTRA-Chain/mantrachain/v8/x/sanction/types";
+
+// SanctionerRole defines what a sanctioner is allowed to do.
+enum SanctionerRole {
+  // SANCTIONER_ROLE_UNSPECIFIED is invalid for a sanctioner. In events it
+  // marks an action taken by governance.
+  SANCTIONER_ROLE_UNSPECIFIED = 0;
+  // SANCTIONER_ROLE_FULL can add and remove sanctioned addresses, and can
+  // revoke an add-only sanctioner.
+  SANCTIONER_ROLE_FULL = 1;
+  // SANCTIONER_ROLE_ADD_ONLY can only add sanctioned addresses.
+  SANCTIONER_ROLE_ADD_ONLY = 2;
+}
+
+// Sanctioner is an address appointed by governance to change the sanction
+// list without a governance proposal.
+message Sanctioner {
+  string address = 1 [ (cosmos_proto.scalar) = "cosmos.AddressString" ];
+  SanctionerRole role = 2;
+}

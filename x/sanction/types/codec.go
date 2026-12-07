@@ -7,12 +7,16 @@ import (
 )
 
 func RegisterInterfaces(registry cdctypes.InterfaceRegistry) {
+	// MsgAddBlacklistAccounts and MsgRemoveBlacklistAccounts have no handler.
+	// They stay registered so past proposals that contain them still decode.
 	registry.RegisterImplementations((*sdk.Msg)(nil),
 		&MsgAddBlacklistAccounts{},
-	)
-	registry.RegisterImplementations((*sdk.Msg)(nil),
 		&MsgRemoveBlacklistAccounts{},
+		&MsgUpdateParams{},
+		&MsgUpdateSanctioners{},
+		&MsgSanctionAddresses{},
+		&MsgUnsanctionAddresses{},
+		&MsgRevokeSanctioner{},
 	)
-	// this line is used by starport scaffolding # 3
 	msgservice.RegisterMsgServiceDesc(registry, &_Msg_serviceDesc)
 }

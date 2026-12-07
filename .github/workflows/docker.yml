@@ -14,6 +14,14 @@ on:
 env:
   REGISTRY: ghcr.io
 
+# The heighliner build pushes to the org package ghcr.io/mantra-chain/mantrachain
+# with GITHUB_TOKEN. The repository is granted write on that package, but the
+# token itself must also carry packages:write; do not rely on the repository's
+# default workflow permissions for that.
+permissions:
+  contents: read
+  packages: write
+
 # Set concurrency for this workflow to cancel in-progress jobs if retriggered.
 # The github.ref is only available when triggered by a PR so fall back to github.run_id for other cases.
 # The github.run_id is unique for each run, giving each such invocation it's own unique concurrency group.
@@ -31,16 +39,28 @@ jobs:
           fetch-depth: 0
           ref: ${{ github.event.inputs.release_tag || github.ref }}
 
+      # Must run BEFORE setup-qemu-action: the Go compile of cosmos/evm
+      # exhausts the runner's 14GB of free disk. Docker images are not pruned,
+      # so the tonistiigi/binfmt image that setup-qemu registers survives;
+      # linux/arm64 emulation in the heighliner build needs it. Same inline
+      # copy of jlumbroso/free-disk-space as in release.yml.
       - name: Free Disk Space
-        uses: jlumbroso/free-disk-space@main
-        with:
-          tool-cache: false
-          android: true
-          dotnet: true
-          haskell: true
-          large-packages: true
-          docker-images: false
-          swap-storage: false
+        run: |
+          df -h /
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+          remove() { sudo apt-get remove -y --fix-missing "$@" || echo "::warning::apt-get remove $* failed"; }
+          remove '^aspnetcore-.*'
+          remove '^dotnet-.*'
+          remove '^llvm-.*'
+          remove 'php.*'
+          remove '^mongodb-.*'
+          remove '^mysql-.*'
+          remove azure-cli google-chrome-stable firefox powershell mono-devel libgl1-mesa-dri
+          remove google-cloud-sdk
+          remove google-cloud-cli
+          sudo apt-get autoremove -y || true
+          sudo apt-get clean || true
+          df -h /
 
       - uses: docker/setup-qemu-action@v3
 

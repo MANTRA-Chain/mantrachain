@@ -1,4 +1,4 @@
-package v8_9
+package v8_10_pre_1
 
 import (
 	"cosmossdk.io/store/types"
@@ -7,7 +7,7 @@ import (
 
 const (
 	// UpgradeName defines the on-chain upgrade name.
-	UpgradeName = "v8.9.0"
+	UpgradeName = "v8.10.0-pre.1"
 
 	// The store keys, legacy params subspaces and module name of the removed
 	// interchain accounts module. They are the values of ibc-go's

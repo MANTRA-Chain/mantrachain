@@ -18,6 +18,7 @@ env:
 
 permissions:
   contents: write
+  packages: write           # docker login to ghcr.io uses GITHUB_TOKEN
   attestations: write       # added (to publish provenance)
   id-token: write           # (required for OIDC token used by attest-build-provenance)
 
@@ -43,16 +44,29 @@ jobs:
             cross: true
 
     steps:
+      # Inline copy of jlumbroso/free-disk-space: the repo moved to
+      # lumbroso-commons, which the org's Actions allow-list doesn't include,
+      # and Actions won't resolve the old name.
       - name: Free Disk Space
-        uses: jlumbroso/free-disk-space@main
-        with:
-          tool-cache: false
-          android: true
-          dotnet: true
-          haskell: true
-          large-packages: true
-          docker-images: true
-          swap-storage: true
+        run: |
+          df -h /
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+          remove() { sudo apt-get remove -y --fix-missing "$@" || echo "::warning::apt-get remove $* failed"; }
+          remove '^aspnetcore-.*'
+          remove '^dotnet-.*'
+          remove '^llvm-.*'
+          remove 'php.*'
+          remove '^mongodb-.*'
+          remove '^mysql-.*'
+          remove azure-cli google-chrome-stable firefox powershell mono-devel libgl1-mesa-dri
+          remove google-cloud-sdk
+          remove google-cloud-cli
+          sudo apt-get autoremove -y || true
+          sudo apt-get clean || true
+          sudo docker image prune --all --force || true
+          sudo swapoff -a || true
+          sudo rm -f /mnt/swapfile
+          df -h /
       - name: Checkout Git repo
         uses: actions/checkout@v4
         with:
@@ -143,16 +157,29 @@ jobs:
     needs: [build]
     runs-on: ubuntu-latest
     steps:
+      # Inline copy of jlumbroso/free-disk-space: the repo moved to
+      # lumbroso-commons, which the org's Actions allow-list doesn't include,
+      # and Actions won't resolve the old name.
       - name: Free Disk Space
-        uses: jlumbroso/free-disk-space@main
-        with:
-          tool-cache: false
-          android: true
-          dotnet: true
-          haskell: true
-          large-packages: true
-          docker-images: true
-          swap-storage: true
+        run: |
+          df -h /
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+          remove() { sudo apt-get remove -y --fix-missing "$@" || echo "::warning::apt-get remove $* failed"; }
+          remove '^aspnetcore-.*'
+          remove '^dotnet-.*'
+          remove '^llvm-.*'
+          remove 'php.*'
+          remove '^mongodb-.*'
+          remove '^mysql-.*'
+          remove azure-cli google-chrome-stable firefox powershell mono-devel libgl1-mesa-dri
+          remove google-cloud-sdk
+          remove google-cloud-cli
+          sudo apt-get autoremove -y || true
+          sudo apt-get clean || true
+          sudo docker image prune --all --force || true
+          sudo swapoff -a || true
+          sudo rm -f /mnt/swapfile
+          df -h /
       - name: Check out repository code
         uses: actions/checkout@v4
         with:
