@@ -667,12 +667,15 @@ func New(
 	// assertion (k.Keeper.(BaseKeeper)) only matches the value form, so the
 	// ERC20 precompile's MsgSend path requires BaseKeeper, not *BaseKeeper.
 	// Safe because TokenFactory hooks were already attached above (line 559).
+	//
+	// The EVM keeper gets it wrapped in sanctionkeeper.EVMBankKeeper, which it
+	// never hands to a bank msg server, so the assertion above still holds.
 	app.EVMKeeper = evmkeeper.NewKeeper(
 		appCodec, keys[evmtypes.StoreKey], oKeys[evmtypes.ObjectKey],
 		nonTransientKeys,
 		authtypes.NewModuleAddress(govtypes.ModuleName),
 		app.AccountKeeper,
-		*app.BankKeeper,
+		sanctionkeeper.NewEVMBankKeeper(*app.BankKeeper, &app.SanctionKeeper),
 		app.StakingKeeper,
 		app.FeeMarketKeeper,
 		&app.ConsensusParamsKeeper,
