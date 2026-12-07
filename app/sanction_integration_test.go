@@ -5,10 +5,10 @@ import (
 	"strings"
 	"testing"
 
-	storetypes "cosmossdk.io/store/types"
 	sanctionkeeper "github.com/MANTRA-Chain/mantrachain/v8/x/sanction/keeper"
 	sanctiontypes "github.com/MANTRA-Chain/mantrachain/v8/x/sanction/types"
 	cmtproto "github.com/cometbft/cometbft/proto/tendermint/types"
+	storetypes "github.com/cosmos/cosmos-sdk/store/v2/types"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	authsigning "github.com/cosmos/cosmos-sdk/x/auth/signing"
 	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
@@ -29,7 +29,7 @@ func sanctionAppCtx(t *testing.T) (*App, sdk.Context, string, string) {
 	// Setup's full genesis currently fails in x/vm (missing denom metadata),
 	// so start from an empty store and initialise only what these tests use.
 	app := SetupWithEmptyStore(t)
-	ctx := app.BaseApp.NewUncachedContext(false, cmtproto.Header{Height: 1})
+	ctx := app.NewNextBlockContext(cmtproto.Header{Height: 1})
 	require.NoError(t, app.SanctionKeeper.Params.Set(ctx, sanctiontypes.DefaultParams()))
 	for _, name := range []string{govtypes.ModuleName, distrtypes.ModuleName, authtypes.FeeCollectorName} {
 		app.AccountKeeper.GetModuleAccount(ctx, name) // creates it in x/auth

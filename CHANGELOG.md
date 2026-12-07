@@ -1,5 +1,9 @@
 ## [unreleased]
 
+### STATE BREAKING
+
+- feat: bump cosmos-sdk to v0.54, ibc-go to v11, cometbft to v0.39, evm to v0.7 and iavl to v1.2.9 ([#672](https://github.com/MANTRA-Chain/mantrachain/pull/672)).
+
 ### IMPROVEMENTS
 
 - feat: leave out txs that can't pay their fee when building a proposal, so they can't reserve block gas for free.
