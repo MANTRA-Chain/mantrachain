@@ -6,7 +6,7 @@ replace (
 	// use cosmos fork of keyring
 	github.com/99designs/keyring => github.com/cosmos/keyring v1.2.0
 	// MANTRA-Chain/evm sync_v7: v0.7.5 plus MANTRA's x/vm patches and upstream fixes
-	github.com/cosmos/evm => github.com/MANTRA-Chain/evm v0.0.0-20261208085056-1eea1f1e759c
+	github.com/cosmos/evm => github.com/MANTRA-Chain/evm v0.0.0-20261208122858-9a84e59a7a41
 
 	// branch: release/1.17 (matches cosmos/evm v0.7.x)
 	github.com/ethereum/go-ethereum => github.com/cosmos/go-ethereum v1.17.2-cosmos-0

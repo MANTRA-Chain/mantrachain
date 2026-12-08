@@ -101,8 +101,8 @@ github.com/MANTRA-Chain/cosmos-sdk v0.0.0-20261208074017-49a59ba2a54e h1:gc1vYz/
 github.com/MANTRA-Chain/cosmos-sdk v0.0.0-20261208074017-49a59ba2a54e/go.mod h1:B/vxo8jp7mDsh4hIrgyd/VJaC2Bf1BjAX9PtnTPHP/4=
 github.com/MANTRA-Chain/cosmos-sdk/api v0.0.0-20261208074017-49a59ba2a54e h1:Sgu2ih9iq1YIAnw6WFVZ+Pahrn2UW4kYgjgNFPxZpRI=
 github.com/MANTRA-Chain/cosmos-sdk/api v0.0.0-20261208074017-49a59ba2a54e/go.mod h1:dIaFSbi5qspoEPRx7uc9VlHZKH3QIPsYvspJbyCyKww=
-github.com/MANTRA-Chain/evm v0.0.0-20261208085056-1eea1f1e759c h1:oUQ1BzsTDJ1Gj2fBwVdux6P+34bvTeZMCM0ligEFlVU=
-github.com/MANTRA-Chain/evm v0.0.0-20261208085056-1eea1f1e759c/go.mod h1:04xgZCiyVGO17uhR7cgxNj+MTrqgOkxtJ+P66QxUASs=
+github.com/MANTRA-Chain/evm v0.0.0-20261208122858-9a84e59a7a41 h1:Ii5VWEPedzhGQWg/LGPgSguDLujUJpJMkTgIPEa/DVI=
+github.com/MANTRA-Chain/evm v0.0.0-20261208122858-9a84e59a7a41/go.mod h1:04xgZCiyVGO17uhR7cgxNj+MTrqgOkxtJ+P66QxUASs=
 github.com/Microsoft/go-winio v0.6.2 h1:F2VQgta7ecxGYO8k3ZZz3RS8fVIXVxONVUPlNERoyfY=
 github.com/Microsoft/go-winio v0.6.2/go.mod h1:yd8OoFMLzJbo9gZq8j5qaps8bJ9aShtEA8Ipt1oGCvU=
 github.com/Microsoft/hcsshim v0.12.7 h1:MP6R1spmjxTE4EU4J3YsrTxn8CjvN9qwjTKJXldFaRg=

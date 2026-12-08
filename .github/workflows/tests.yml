@@ -158,7 +158,8 @@ jobs:
         if: failure()
         working-directory: mantrachain-e2e
         run: |
-          tar cfz debug_files.tar.gz -C "${TMPDIR-/tmp}/pytest-of-runner" .
+          # scripts/run-integration-tests.sh runs pytest with TMPDIR=/tmp
+          tar cfz debug_files.tar.gz -C /tmp/pytest-of-runner .
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
