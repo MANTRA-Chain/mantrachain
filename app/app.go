@@ -689,12 +689,12 @@ func New(
 		tracer,
 	)
 
-	// Enable virtual fee collection for EVM txs. Without this,
-	// EVM fee deduction goes through authante.DeductFees, which relies on the
-	// package-global authante.FeeRecipientModule (only set as a side effect of
-	// the cosmos ante path) and panics on a node that processes an EVM tx before
-	// any cosmos tx (e.g. after a state-sync restore). The EVM coin is 18-decimal
-	// (EVMCoinInfo), so virtual fee collection is safe.
+	// Enable virtual fee collection for EVM txs. Without it, EVM fee deduction
+	// relies on the package-global authante.FeeRecipientModule, which only the
+	// cosmos ante path sets, and panics on a node whose first tx is an EVM tx
+	// (e.g. after a state-sync restore). cosmos/evm #1316 sets it only in evm's
+	// own ante handler, which this app doesn't use (see app/ante). The EVM coin
+	// is 18-decimal (EVMCoinInfo), so virtual fee collection is safe.
 	app.EVMKeeper.EnableVirtualFeeCollection()
 
 	app.SanctionKeeper = sanctionkeeper.NewKeeper(
