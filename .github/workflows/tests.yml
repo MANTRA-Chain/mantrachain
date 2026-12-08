@@ -152,7 +152,7 @@ jobs:
           submodules: recursive
           fetch-depth: 1
           path: mantrachain-e2e
-          ref: develop
+          ref: bump_deps
 
       - name: Run integration tests
         if: steps.changed-files.outputs.only_changed == 'false'
