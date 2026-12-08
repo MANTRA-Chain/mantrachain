@@ -70,7 +70,6 @@ proto-download-deps:
 	$(call copy_proto,github.com/cosmos/cosmos-sdk,proto,)
 	@# circuit, crisis and nft protos sit under contrib/ without the cosmos/ prefix
 	$(call copy_proto,github.com/cosmos/cosmos-sdk,contrib/proto,cosmos)
-	$(call copy_proto,github.com/cosmos/interchain-security/v7,proto,)
 	$(call copy_proto,github.com/cosmos/evm,proto/cosmos,cosmos)
 	$(call copy_proto,github.com/CosmWasm/wasmd,proto,)
 	$(call copy_proto,github.com/cosmos/ibc-go/v11,proto,)

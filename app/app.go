@@ -52,7 +52,7 @@ import (
 	"github.com/MANTRA-Chain/mantrachain/v8/app/precompiles/distrclaim"
 	queries "github.com/MANTRA-Chain/mantrachain/v8/app/queries"
 	"github.com/MANTRA-Chain/mantrachain/v8/app/upgrades"
-	"github.com/MANTRA-Chain/mantrachain/v8/app/upgrades/v8_10_pre_1"
+	"github.com/MANTRA-Chain/mantrachain/v8/app/upgrades/v8_11_0"
 	"github.com/MANTRA-Chain/mantrachain/v8/client/docs"
 	sanctionkeeper "github.com/MANTRA-Chain/mantrachain/v8/x/sanction/keeper"
 	sanction "github.com/MANTRA-Chain/mantrachain/v8/x/sanction/module"
@@ -124,6 +124,7 @@ import (
 	"github.com/cosmos/cosmos-sdk/x/slashing"
 	slashingkeeper "github.com/cosmos/cosmos-sdk/x/slashing/keeper"
 	slashingtypes "github.com/cosmos/cosmos-sdk/x/slashing/types"
+	"github.com/cosmos/cosmos-sdk/x/staking"
 	stakingkeeper "github.com/cosmos/cosmos-sdk/x/staking/keeper"
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 	evmosencoding "github.com/cosmos/evm/encoding"
@@ -162,11 +163,6 @@ import (
 	ibcexported "github.com/cosmos/ibc-go/v11/modules/core/exported"
 	ibckeeper "github.com/cosmos/ibc-go/v11/modules/core/keeper"
 	ibctm "github.com/cosmos/ibc-go/v11/modules/light-clients/07-tendermint"
-
-	no_valupdates_genutil "github.com/cosmos/interchain-security/v7/x/ccv/no_valupdates_genutil"
-	no_valupdates_staking "github.com/cosmos/interchain-security/v7/x/ccv/no_valupdates_staking"
-	icsprovider "github.com/cosmos/interchain-security/v7/x/ccv/provider"
-	icsproviderkeeper "github.com/cosmos/interchain-security/v7/x/ccv/provider/keeper"
 	providertypes "github.com/cosmos/interchain-security/v7/x/ccv/provider/types"
 
 	"github.com/gorilla/mux"
@@ -221,13 +217,12 @@ var maccPerms = map[string][]string{
 	govtypes.ModuleName:            {authtypes.Burner},
 	nft.ModuleName:                 nil,
 	// non sdk modules
-	ibctransfertypes.ModuleName:       {authtypes.Minter, authtypes.Burner},
-	providertypes.ConsumerRewardsPool: nil,
-	ratelimittypes.ModuleName:         nil,
-	wasmtypes.ModuleName:              {authtypes.Burner},
-	tokenfactorytypes.ModuleName:      {authtypes.Minter, authtypes.Burner},
-	taxtypes.ModuleName:               nil,
-	sanctiontypes.ModuleName:          nil,
+	ibctransfertypes.ModuleName:  {authtypes.Minter, authtypes.Burner},
+	ratelimittypes.ModuleName:    nil,
+	wasmtypes.ModuleName:         {authtypes.Burner},
+	tokenfactorytypes.ModuleName: {authtypes.Minter, authtypes.Burner},
+	taxtypes.ModuleName:          nil,
+	sanctiontypes.ModuleName:     nil,
 
 	// Cosmos EVM modules
 	evmtypes.ModuleName:       {authtypes.Minter, authtypes.Burner},
@@ -235,7 +230,7 @@ var maccPerms = map[string][]string{
 	erc20types.ModuleName:     {authtypes.Minter, authtypes.Burner},
 }
 
-var Upgrades = []upgrades.Upgrade{v8_10_pre_1.Upgrade}
+var Upgrades = []upgrades.Upgrade{v8_11_0.Upgrade}
 
 var (
 	_ runtime.AppI            = (*App)(nil)
@@ -282,9 +277,6 @@ type App struct {
 	WasmKeeper      wasmkeeper.Keeper
 	RateLimitKeeper *ratelimitkeeper.Keeper
 	CallbackKeeper  ibccallbackskeeper.ContractKeeper
-
-	// ICS
-	ProviderKeeper icsproviderkeeper.Keeper
 
 	// MANTRAChain keepers
 	TokenFactoryKeeper tokenfactorykeeper.Keeper
@@ -340,11 +332,12 @@ func New(
 	legacyfeemarkettypes.RegisterInterfaces(interfaceRegistry)
 	marketmaptypes.RegisterInterfaces(interfaceRegistry)
 	oracletypes.RegisterInterfaces(interfaceRegistry)
-	// register the removed interchain accounts types, so an interchain account
-	// or a proposal with the module's messages in state still decodes
+	// register the types of the removed interchain accounts and interchain
+	// security provider modules, so what holds them in state still decodes
 	icatypes.RegisterInterfaces(interfaceRegistry)
 	icahosttypes.RegisterInterfaces(interfaceRegistry)
 	icacontrollertypes.RegisterInterfaces(interfaceRegistry)
+	providertypes.RegisterInterfaces(interfaceRegistry)
 
 	bApp := baseapp.NewBaseApp(appName, logger, db, encodingConfig.TxConfig.TxDecoder(), baseAppOptions...)
 	bApp.SetVersion(version.Version)
@@ -364,7 +357,6 @@ func New(
 		wasmtypes.StoreKey,
 		ratelimittypes.StoreKey,
 		tokenfactorytypes.StoreKey, taxtypes.StoreKey, sanctiontypes.StoreKey,
-		providertypes.StoreKey,
 
 		// Cosmos EVM store keys
 		evmtypes.StoreKey, feemarkettypes.StoreKey, erc20types.StoreKey,
@@ -515,31 +507,10 @@ func New(
 		authtypes.NewModuleAddress(govtypes.ModuleName).String(),
 	)
 
-	app.ProviderKeeper = icsproviderkeeper.NewKeeper(
-		appCodec,
-		app.keys[providertypes.StoreKey],
-		app.GetSubspace(providertypes.ModuleName),
-		app.IBCKeeper.ChannelKeeper,
-		app.IBCKeeper.ConnectionKeeper,
-		app.IBCKeeper.ClientKeeper,
-		app.StakingKeeper,
-		app.SlashingKeeper,
-		app.AccountKeeper,
-		app.DistrKeeper,
-		app.BankKeeper,
-		govkeeper.Keeper{}, // cyclic dependency between provider and governance, will be set later
-		authtypes.NewModuleAddress(govtypes.ModuleName).String(),
-		evmaddress.NewEvmCodec(sdk.GetConfig().GetBech32ValidatorAddrPrefix()),
-		evmaddress.NewEvmCodec(sdk.GetConfig().GetBech32ConsensusAddrPrefix()),
-		authtypes.FeeCollectorName,
-	)
-
-	// register staking hooks after ProviderKeeper is initialized
 	app.StakingKeeper.SetHooks(
 		stakingtypes.NewMultiStakingHooks(
 			app.DistrKeeper.Hooks(),
 			app.SlashingKeeper.Hooks(),
-			app.ProviderKeeper.Hooks(),
 		),
 	)
 
@@ -579,39 +550,23 @@ func New(
 		app.MsgServiceRouter(),
 		govConfig,
 		authtypes.NewModuleAddress(govtypes.ModuleName).String(),
-		// use the ProviderKeeper as StakingKeeper for gov voting power
-		// because governance should be based on the consensus-active validators
-		govkeeper.NewDefaultCalculateVoteResultsAndVotingPower(app.ProviderKeeper),
+		govkeeper.NewDefaultCalculateVoteResultsAndVotingPower(app.StakingKeeper),
 	)
-
-	app.ProviderKeeper.SetGovKeeper(app.GovKeeper)
 
 	app.MintKeeper = mintkeeper.NewKeeper(
 		appCodec,
 		runtime.NewKVStoreService(keys[minttypes.StoreKey]),
-		&app.ProviderKeeper,
+		app.StakingKeeper,
 		app.AccountKeeper,
 		app.BankKeeper,
 		authtypes.FeeCollectorName,
 		authtypes.NewModuleAddress(govtypes.ModuleName).String(),
 	)
 
-	// gov router must be set after the provider keeper is created
-	// otherwise the provider keeper will not be able to handle proposals (will be nil)
 	govRouter := govv1beta1.NewRouter()
 	govRouter.AddRoute(govtypes.RouterKey, govv1beta1.ProposalHandler)
 	// Set legacy router for backwards compatibility with gov v1beta1
 	app.GovKeeper.SetLegacyRouter(govRouter)
-
-	app.GovKeeper = *app.GovKeeper.SetHooks(
-		govtypes.NewMultiGovHooks(app.ProviderKeeper.Hooks()),
-	)
-
-	providerModule := icsprovider.NewAppModule(
-		&app.ProviderKeeper,
-		app.GetSubspace(providertypes.ModuleName),
-		app.keys[providertypes.StoreKey],
-	)
 
 	app.TaxKeeper = taxkeeper.NewKeeper(
 		appCodec,
@@ -735,7 +690,6 @@ func New(
 
 		transfer stack (outermost to innermost, i.e. call-entry order for RecvPacket):
 			- UnwrapERC20 middleware (recv-only)
-			- ICS Provider middleware
 			- IBC RateLimit middleware (guard: checks rate limit BEFORE calling next, blocks if exceeded)
 			- TokenFactory middleware (pass-through on RecvPacket)
 			- IBC Callbacks middleware (with EVM ContractKeeper)
@@ -750,7 +704,7 @@ func New(
 		RecvPacket, actual logic execution order (note: ratelimit runs its check BEFORE calling next,
 		all others call next before their own logic):
 			channel.RecvPacket -> ratelimit.OnRecvPacket (guard, aborts if exceeded) -> transfer.OnRecvPacket -> migrateuom.OnRecvPacket
-			-> erc20.OnRecvPacket -> callbacks.OnRecvPacket -> icsprovider.OnRecvPacket -> unwraperc20.OnRecvPacket
+			-> erc20.OnRecvPacket -> callbacks.OnRecvPacket -> unwraperc20.OnRecvPacket
 			(tokenfactory is pass-through on RecvPacket)
 	*/
 
@@ -774,12 +728,6 @@ func New(
 	rateLimitMiddleware.SetUnderlyingApplication(transferStack)
 	callbacksMiddleware.SetICS4Wrapper(rateLimitMiddleware)
 	transferStack = rateLimitMiddleware
-	icsProviderMiddleware := icsprovider.NewIBCMiddleware(&app.ProviderKeeper)
-	icsProviderMiddleware.SetUnderlyingApplication(transferStack)
-	// Nothing sends through the provider middleware today; wire its wrapper so
-	// GetAppVersion works and any future send stays rate-limited.
-	icsProviderMiddleware.SetICS4Wrapper(rateLimitMiddleware)
-	transferStack = icsProviderMiddleware
 	transferStack = ibc_middleware.NewUnwrapERC20IBCModule(transferStack, &app.Erc20Keeper, app.EVMKeeper)
 
 	// Wire the ICS4Wrapper send path: transfer -> callbacks -> ratelimit -> channel
@@ -791,7 +739,6 @@ func New(
 	// Create static IBC router, add app routes, then set and seal it
 	ibcRouter := porttypes.NewRouter().
 		AddRoute(ibctransfertypes.ModuleName, transferStack).
-		AddRoute(providertypes.ModuleName, providerModule).
 		AddRoute(wasmtypes.ModuleName, wasmStack)
 	app.IBCKeeper.SetRouter(ibcRouter)
 
@@ -891,7 +838,7 @@ func New(
 	// NOTE: Any module instantiated in the module manager that is later modified
 	// must be passed by reference here.
 	app.ModuleManager = module.NewManager(
-		no_valupdates_genutil.NewAppModule(
+		genutil.NewAppModule(
 			app.AccountKeeper,
 			app.StakingKeeper,
 			app,
@@ -905,7 +852,7 @@ func New(
 		mint.NewAppModule(appCodec, app.MintKeeper, app.AccountKeeper, nil, nil),
 		slashing.NewAppModule(appCodec, app.SlashingKeeper, app.AccountKeeper, app.BankKeeper, app.StakingKeeper, nil, app.interfaceRegistry),
 		distr.NewAppModule(appCodec, app.DistrKeeper, app.AccountKeeper, app.BankKeeper, app.StakingKeeper, nil),
-		no_valupdates_staking.NewAppModule(appCodec, app.StakingKeeper, app.AccountKeeper, app.BankKeeper, nil),
+		staking.NewAppModule(appCodec, app.StakingKeeper, app.AccountKeeper, app.BankKeeper, nil),
 		upgrade.NewAppModule(app.UpgradeKeeper, app.AccountKeeper.AddressCodec()),
 		evidence.NewAppModule(app.EvidenceKeeper),
 		params.NewAppModule(app.ParamsKeeper), //nolint:staticcheck
@@ -919,9 +866,6 @@ func New(
 		ibctransfer.NewAppModule(&app.TransferKeeper),
 		ibctm.NewAppModule(tmLightClientModule),
 		ratelimit.NewAppModule(app.RateLimitKeeper),
-
-		// ics
-		providerModule,
 
 		// sdk
 		crisis.NewAppModule(app.CrisisKeeper, skipGenesisInvariants, nil), //nolint:staticcheck
@@ -990,7 +934,6 @@ func New(
 		wasmtypes.ModuleName,
 		tokenfactorytypes.ModuleName,
 		sanctiontypes.ModuleName,
-		providertypes.ModuleName,
 	)
 
 	app.ModuleManager.SetOrderEndBlockers(
@@ -1017,7 +960,6 @@ func New(
 		wasmtypes.ModuleName,
 		tokenfactorytypes.ModuleName,
 		sanctiontypes.ModuleName,
-		providertypes.ModuleName,
 	)
 
 	// NOTE: The genutils module must occur after staking so that pools are
@@ -1065,7 +1007,6 @@ func New(
 		tokenfactorytypes.ModuleName,
 		taxtypes.ModuleName,
 		sanctiontypes.ModuleName,
-		providertypes.ModuleName,
 
 		// crisis needs to be last so that the genesis state is consistent when it checks invariants
 		crisistypes.ModuleName,
@@ -1520,8 +1461,8 @@ func (app *App) setupUpgradeHandlers() {
 				app.configurator,
 				&upgrades.UpgradeKeepers{
 					StakingKeeper:         *app.StakingKeeper,
+					BankKeeper:            app.BankKeeper,
 					DistrKeeper:           app.DistrKeeper,
-					ProviderKeeper:        app.ProviderKeeper,
 					ConsensusParamsKeeper: app.ConsensusParamsKeeper,
 					SanctionKeeper:        app.SanctionKeeper,
 					CircuitKeeper:         app.CircuitKeeper,
@@ -1559,11 +1500,8 @@ func BlockedAddresses() map[string]bool {
 		blockedAddrs[authtypes.NewModuleAddress(acc).String()] = true
 	}
 
-	// We remove the ConsumerRewardsPool from the group of blocked recipient addresses in bank.
-	// This is required for the provider chain to be able to receive tokens from
-	// the consumer chain
-	delete(blockedAddrs, authtypes.NewModuleAddress(
-		providertypes.ConsumerRewardsPool).String())
+	// the removed provider's reward pool: a consumer's reward transfer fails
+	blockedAddrs[authtypes.NewModuleAddress(providertypes.ConsumerRewardsPool).String()] = true
 
 	for _, precompile := range evmtypes.AvailableStaticPrecompiles {
 		blockedAddrs[cosmosevmutils.Bech32StringFromHexAddress(precompile)] = true
@@ -1582,7 +1520,6 @@ func BlockedAddresses() map[string]bool {
 // initParamsKeeper init params keeper and its subspaces
 func initParamsKeeper(appCodec codec.BinaryCodec, legacyAmino *codec.LegacyAmino, key, tkey storetypes.StoreKey) paramskeeper.Keeper { //nolint:staticcheck
 	paramsKeeper := paramskeeper.NewKeeper(appCodec, legacyAmino, key, tkey) //nolint:staticcheck
-	paramsKeeper.Subspace(providertypes.ModuleName).WithKeyTable(providertypes.ParamKeyTable())
 
 	return paramsKeeper
 }

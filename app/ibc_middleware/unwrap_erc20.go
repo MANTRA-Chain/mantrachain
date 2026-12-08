@@ -120,10 +120,10 @@ func (im UnwrapERC20IBCModule) OnTimeoutPacket(
 	return im.app.OnTimeoutPacket(ctx, channelVersion, packet, relayer)
 }
 
-// UnmarshalPacketData implements the PacketDataUnmarshaler interface. The
-// wrapped ICS provider middleware does not implement it, so packets are parsed
-// as ICS-20 v1 data and returned as the transfer module's internal
-// representation, matching what the rest of the stack returns.
+// UnmarshalPacketData implements the PacketDataUnmarshaler interface. If the
+// wrapped module doesn't implement it, packets are parsed as ICS-20 v1 data
+// and returned as the transfer module's internal representation, matching
+// what the rest of the stack returns.
 func (im UnwrapERC20IBCModule) UnmarshalPacketData(
 	ctx sdk.Context,
 	portID string,

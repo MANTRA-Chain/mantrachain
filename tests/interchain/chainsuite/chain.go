@@ -237,8 +237,7 @@ func (c *Chain) GetValidatorHex(ctx context.Context, val int) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	providerHex := gjson.GetBytes(json, "address").String()
-	return providerHex, nil
+	return gjson.GetBytes(json, "address").String(), nil
 }
 
 func getValidatorWallets(ctx context.Context, chain *Chain) ([]ValidatorWallet, error) {
