@@ -8,6 +8,7 @@
 ### FEATURES
 
 - feat: bump cosmos-sdk to v0.54.x, ibc-go to v11, cometbft to v0.39 and evm to v0.7.
+- feat: replace the v8.10.0-pre.1 upgrade handler with v8.11.0, which runs the cosmos-sdk v0.54 and ibc-go v11 module migrations.
 
 ## v8.10.0-pre.1
 
