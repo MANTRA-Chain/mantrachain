@@ -46,55 +46,34 @@ proto-check-breaking:
 SWAGGER_DIR=./swagger-proto
 THIRD_PARTY_DIR=$(SWAGGER_DIR)/third_party
 
+# copy_proto copies module $(1)'s $(2) directory into third_party/$(3), and
+# fails if the module doesn't have it. The module cache is read-only, so each
+# copy is made writable for the next one.
+define copy_proto
+	@echo "Copying $(1) $(2)..."
+	@DIR=$$(go list -m -f '{{.Dir}}' $(1)); \
+	if [ -d "$$DIR/$(2)" ]; then \
+		mkdir -p "$(THIRD_PARTY_DIR)/$(3)"; \
+		cp -r "$$DIR/$(2)"/* "$(THIRD_PARTY_DIR)/$(3)"; \
+		chmod -R 755 "$(THIRD_PARTY_DIR)"; \
+	else \
+		echo "ERROR: $(1) has no $(2)" >&2; exit 1; \
+	fi
+endef
+
 proto-download-deps:
 	@echo "Downloading dependencies..."
 	@go mod download
 	@rm -rf "$(THIRD_PARTY_DIR)"
 	@mkdir -p "$(THIRD_PARTY_DIR)"
 
-	@echo "Copying cosmos-sdk proto..."
-	@DIR=$$(go list -m -f '{{.Dir}}' github.com/cosmos/cosmos-sdk); \
-	if [ -d "$$DIR/proto" ]; then \
-		cp -r "$$DIR/proto"/* "$(THIRD_PARTY_DIR)"; \
-		chmod -R 755 "$(THIRD_PARTY_DIR)"; \
-	fi
-
-	@echo "Copying interchain-security proto..."
-	@DIR=$$(go list -m -f '{{.Dir}}' github.com/cosmos/interchain-security/v7); \
-	if [ -d "$$DIR/proto/interchain_security" ]; then \
-		cp -r "$$DIR/proto"/* "$(THIRD_PARTY_DIR)"; \
-		chmod -R 755 "$(THIRD_PARTY_DIR)"; \
-	fi
-
-	@echo "Copying evm proto..."
-	@DIR=$$(go list -m -f '{{.Dir}}' github.com/cosmos/evm); \
-	if [ -d "$$DIR/proto/cosmos" ]; then \
-		mkdir -p "$(THIRD_PARTY_DIR)/cosmos"; \
-		cp -r "$$DIR/proto/cosmos"/* "$(THIRD_PARTY_DIR)/cosmos"; \
-		chmod -R 755 "$(THIRD_PARTY_DIR)"; \
-	fi
-
-	@echo "Copying wasmd proto..."
-	@DIR=$$(go list -m -f '{{.Dir}}' github.com/CosmWasm/wasmd); \
-	if [ -d "$$DIR/proto" ]; then \
-		cp -r "$$DIR/proto"/* "$(THIRD_PARTY_DIR)"; \
-		chmod -R 755 "$(THIRD_PARTY_DIR)"; \
-	fi
-
-	@echo "Copying ibc-go proto..."
-	@DIR=$$(go list -m -f '{{.Dir}}' github.com/cosmos/ibc-go/v10); \
-	if [ -d "$$DIR/proto" ]; then \
-		cp -r "$$DIR/proto"/* "$(THIRD_PARTY_DIR)"; \
-		chmod -R 755 "$(THIRD_PARTY_DIR)"; \
-	fi
-
-	@echo "Copying ibc-apps rate-limiting proto..."
-	@DIR=$$(go list -m -f '{{.Dir}}' github.com/cosmos/ibc-apps/modules/rate-limiting/v10); \
-	if [ -d "$$DIR/proto/ratelimit" ]; then \
-		mkdir -p "$(THIRD_PARTY_DIR)/ratelimit"; \
-		cp -r "$$DIR/proto/ratelimit"/* "$(THIRD_PARTY_DIR)/ratelimit"; \
-		chmod -R 755 "$(THIRD_PARTY_DIR)"; \
-	fi
+	$(call copy_proto,github.com/cosmos/cosmos-sdk,proto,)
+	@# circuit, crisis and nft protos sit under contrib/ without the cosmos/ prefix
+	$(call copy_proto,github.com/cosmos/cosmos-sdk,contrib/proto,cosmos)
+	$(call copy_proto,github.com/cosmos/interchain-security/v7,proto,)
+	$(call copy_proto,github.com/cosmos/evm,proto/cosmos,cosmos)
+	$(call copy_proto,github.com/CosmWasm/wasmd,proto,)
+	$(call copy_proto,github.com/cosmos/ibc-go/v11,proto,)
 
 	@# Remove buf.yaml and buf.lock from third_party to avoid module conflicts.
 	@# We do not want to use buf.yaml from either cosmos-sdk or connect because
@@ -122,7 +101,7 @@ docs:
 	@make proto-download-deps
 	./scripts/generate-docs.sh
 
-	@if [ -n "$(git status --porcelain)" ]; then \
+	@if [ -n "$$(git status --porcelain)" ]; then \
         echo "\033[91mSwagger docs are out of sync!!!\033[0m";\
         exit 1;\
     else \
