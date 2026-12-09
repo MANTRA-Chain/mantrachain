@@ -880,51 +880,40 @@ func (s *IntegrationTestSuite) executeHermesCommand(ctx context.Context, hermesC
 	return stdOut, nil
 }
 
+// expectErrExecValidation checks that the tx fails only if expectErr. A tx
+// that passed CheckTx is checked once committed: while it is pending, the
+// signer's next tx would fail with a sequence mismatch.
 func (s *IntegrationTestSuite) expectErrExecValidation(chain *chain, valIdx int, expectErr bool) func([]byte, []byte) bool {
 	return func(stdOut []byte, stdErr []byte) bool {
 		var txResp sdk.TxResponse
-		gotErr := cdc.UnmarshalJSON(stdOut, &txResp) != nil
-		if gotErr {
-			s.Require().True(expectErr)
+		failed := cdc.UnmarshalJSON(stdOut, &txResp) != nil || txResp.Code != 0
+		if !failed {
+			failed = s.waitTx(chain, valIdx, txResp.TxHash).Code != 0
 		}
-
-		endpoint := fmt.Sprintf("http://%s", s.valResources[chain.id][valIdx].GetHostPort("1317/tcp"))
-		// wait for the tx to be committed on chain
-		s.Require().Eventuallyf(
-			func() bool {
-				gotErr := queryTx(endpoint, txResp.TxHash) != nil
-				return gotErr == expectErr
-			},
-			time.Minute,
-			5*time.Second,
-			"stdOut: %s, stdErr: %s",
-			string(stdOut), string(stdErr),
-		)
+		s.Require().Equal(expectErr, failed, "stdOut: %s, stdErr: %s", string(stdOut), string(stdErr))
 		return true
 	}
 }
 
+// waitTx waits for the tx to be committed and returns its result.
+func (s *IntegrationTestSuite) waitTx(c *chain, valIdx int, txHash string) *txResult {
+	endpoint := fmt.Sprintf("http://%s", s.valResources[c.id][valIdx].GetHostPort("1317/tcp"))
+	var res *txResult
+	s.Require().Eventuallyf(
+		func() bool {
+			var found bool
+			res, found = queryTxResult(endpoint, txHash)
+			return found
+		},
+		time.Minute,
+		time.Second,
+		"tx %s was not committed", txHash,
+	)
+	return res
+}
+
 func (s *IntegrationTestSuite) defaultExecValidation(chain *chain, valIdx int) func([]byte, []byte) bool {
-	return func(stdOut []byte, stdErr []byte) bool {
-		var txResp sdk.TxResponse
-		if err := cdc.UnmarshalJSON(stdOut, &txResp); err != nil {
-			return false
-		}
-		if strings.Contains(txResp.String(), "code: 0") || txResp.Code == 0 {
-			endpoint := fmt.Sprintf("http://%s", s.valResources[chain.id][valIdx].GetHostPort("1317/tcp"))
-			s.Require().Eventually(
-				func() bool {
-					return queryTx(endpoint, txResp.TxHash) == nil
-				},
-				time.Minute,
-				5*time.Second,
-				"stdOut: %s, stdErr: %s",
-				string(stdOut), string(stdErr),
-			)
-			return true
-		}
-		return false
-	}
+	return s.expectErrExecValidation(chain, valIdx, false)
 }
 
 //nolint:unused

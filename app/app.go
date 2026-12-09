@@ -163,6 +163,7 @@ import (
 	ibcexported "github.com/cosmos/ibc-go/v11/modules/core/exported"
 	ibckeeper "github.com/cosmos/ibc-go/v11/modules/core/keeper"
 	ibctm "github.com/cosmos/ibc-go/v11/modules/light-clients/07-tendermint"
+	providertypes "github.com/cosmos/interchain-security/v7/x/ccv/provider/types"
 
 	"github.com/gorilla/mux"
 	marketmaptypes "github.com/skip-mev/connect/v2/x/marketmap/types"
@@ -332,11 +333,12 @@ func New(
 	legacyfeemarkettypes.RegisterInterfaces(interfaceRegistry)
 	marketmaptypes.RegisterInterfaces(interfaceRegistry)
 	oracletypes.RegisterInterfaces(interfaceRegistry)
-	// register the removed interchain accounts types, so an interchain account
-	// or a proposal with the module's messages in state still decodes
+	// register the types of the removed interchain accounts and interchain
+	// security provider modules, so what holds them in state still decodes
 	icatypes.RegisterInterfaces(interfaceRegistry)
 	icahosttypes.RegisterInterfaces(interfaceRegistry)
 	icacontrollertypes.RegisterInterfaces(interfaceRegistry)
+	providertypes.RegisterInterfaces(interfaceRegistry)
 
 	bApp := baseapp.NewBaseApp(appName, logger, db, encodingConfig.TxConfig.TxDecoder(), baseAppOptions...)
 	bApp.SetVersion(version.Version)
@@ -1467,6 +1469,7 @@ func (app *App) setupUpgradeHandlers() {
 				app.configurator,
 				&upgrades.UpgradeKeepers{
 					StakingKeeper:         *app.StakingKeeper,
+					BankKeeper:            app.BankKeeper,
 					DistrKeeper:           app.DistrKeeper,
 					ConsensusParamsKeeper: app.ConsensusParamsKeeper,
 					SanctionKeeper:        app.SanctionKeeper,
@@ -1504,6 +1507,9 @@ func BlockedAddresses() map[string]bool {
 	for _, acc := range accs {
 		blockedAddrs[authtypes.NewModuleAddress(acc).String()] = true
 	}
+
+	// the removed provider's reward pool: a consumer's reward transfer fails
+	blockedAddrs[authtypes.NewModuleAddress(providertypes.ConsumerRewardsPool).String()] = true
 
 	for _, precompile := range evmtypes.AvailableStaticPrecompiles {
 		blockedAddrs[cosmosevmutils.Bech32StringFromHexAddress(precompile)] = true

@@ -25,40 +25,6 @@ import (
 	transfertypes "github.com/cosmos/ibc-go/v11/modules/apps/transfer/types"
 )
 
-func queryTx(endpoint, txHash string) error {
-	resp, err := http.Get(fmt.Sprintf("%s/cosmos/tx/v1beta1/txs/%s", endpoint, txHash))
-	if err != nil {
-		return fmt.Errorf("failed to execute HTTP request: %w", err)
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("tx query returned non-200 status: %d", resp.StatusCode)
-	}
-
-	var result map[string]interface{}
-
-	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
-		return fmt.Errorf("failed to read response body: %w", err)
-	}
-
-	txResp, ok := result["tx_response"].(map[string]interface{})
-	if !ok {
-		return fmt.Errorf("tx_response field is not a map")
-	}
-
-	code, ok := txResp["code"].(float64)
-	if !ok {
-		return fmt.Errorf("code field is not a number")
-	}
-
-	if code != 0 {
-		return fmt.Errorf("tx %s failed with status code %v", txHash, code)
-	}
-
-	return nil
-}
-
 func queryTxEvents(endpoint, txHash string) (map[string][]string, error) {
 	resp, err := http.Get(fmt.Sprintf("%s/cosmos/tx/v1beta1/txs/%s", endpoint, txHash))
 	if err != nil {
