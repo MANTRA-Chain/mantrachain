@@ -4,6 +4,10 @@
 
 - *(deps)* replace the private security forks with public releases: evm v0.6.6, cosmos-sdk v0.53.9, cometbft v0.38.27, wasmd v0.61.17 and wasmvm v3.0.10.
 
+### STATE BREAKING
+
+- feat: bump cosmos-sdk to v0.54.x, ibc-go to v11, cometbft to v0.39, evm to v0.7 and iavl to v1.2.9, and replace the v8.10.0-pre.1 upgrade handler with v8.11.0, which runs their module migrations and removes the interchain security provider module ([#672](https://github.com/MANTRA-Chain/mantrachain/pull/672)). Operators must set `mempool.type = "app"` in `config.toml` before the upgrade, or the v8.11.0 binary won't start.
+
 ## v8.10.0-pre.1
 
 *Nov 24, 2026*

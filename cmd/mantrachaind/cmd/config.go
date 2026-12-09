@@ -19,6 +19,8 @@ func initCometBFTConfig() *cmtcfg.Config {
 	cfg.P2P.MaxNumInboundPeers = 100
 	cfg.P2P.MaxNumOutboundPeers = 40
 	cfg.Consensus.TimeoutCommit = 2 * time.Second
+	// the EVM mempool is on by default and needs CometBFT's app-side mempool
+	cfg.Mempool.Type = cmtcfg.MempoolTypeApp
 
 	return cfg
 }

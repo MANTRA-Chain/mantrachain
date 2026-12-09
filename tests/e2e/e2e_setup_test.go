@@ -15,7 +15,6 @@ import (
 	"time"
 
 	"cosmossdk.io/math"
-	evidencetypes "cosmossdk.io/x/evidence/types"
 	appparams "github.com/MANTRA-Chain/mantrachain/v8/app/params"
 	tmconfig "github.com/cometbft/cometbft/config"
 	"github.com/cometbft/cometbft/crypto/ed25519"
@@ -31,6 +30,7 @@ import (
 	authvesting "github.com/cosmos/cosmos-sdk/x/auth/vesting/types"
 	banktypes "github.com/cosmos/cosmos-sdk/x/bank/types"
 	distrtypes "github.com/cosmos/cosmos-sdk/x/distribution/types"
+	evidencetypes "github.com/cosmos/cosmos-sdk/x/evidence/types"
 	genutiltypes "github.com/cosmos/cosmos-sdk/x/genutil/types"
 	govtypes "github.com/cosmos/cosmos-sdk/x/gov/types"
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
@@ -62,8 +62,6 @@ const (
 	proposalMaxTotalBypassFilename   = "proposal_max_total_bypass.json"
 	proposalCommunitySpendFilename   = "proposal_community_spend.json"
 	proposalLSMParamUpdateFilename   = "proposal_lsm_param_update.json"
-	proposalBlocksPerEpochFilename   = "proposal_blocks_per_epoch.json"
-	proposalFailExpedited            = "proposal_fail_expedited.json"
 	proposalExpeditedSoftwareUpgrade = "proposal_expedited_software_upgrade.json"
 	proposalSoftwareUpgrade          = "proposal_software_upgrade.json"
 	proposalCancelSoftwareUpgrade    = "proposal_cancel_software_upgrade.json"
@@ -540,6 +538,10 @@ func (s *IntegrationTestSuite) initValidatorConfigs(c *chain) {
 		valConfig.RPC.ListenAddress = "tcp://0.0.0.0:26657"
 		valConfig.StateSync.Enable = false
 		valConfig.LogLevel = "info"
+		// The app enables the EVM ("app") mempool by default, which requires
+		// config.toml mempool.type = "app"; otherwise the node aborts on startup
+		// with "EVM mempool enabled, but comet-bft has invalid config.toml:mempool.type".
+		valConfig.Mempool.Type = tmconfig.MempoolTypeApp
 
 		var peers []string
 
@@ -825,77 +827,6 @@ func (s *IntegrationTestSuite) writeLiquidStakingParamsUpdateProposal(c *chain, 
 	)
 
 	err := writeFile(filepath.Join(c.validators[0].configDir(), "config", proposalLSMParamUpdateFilename), []byte(propMsgBody))
-	s.Require().NoError(err)
-}
-
-// writeGovParamChangeProposalBlocksPerEpoch writes a governance proposal JSON file to change the `BlocksPerEpoch`
-// parameter to the provided `blocksPerEpoch`
-//
-//nolint:unused
-func (s *IntegrationTestSuite) writeGovParamChangeProposalBlocksPerEpoch(c *chain, paramsJSON string) {
-	template := `
-	{
-		"messages":[
-		  {
-			"@type": "/interchain_security.ccv.provider.v1.MsgUpdateParams",
-   			"authority": "%s",
-			"params": %s
-		  }
-		],
-		"deposit": "100000000000000amantra",
-		"proposer": "sample proposer",
-		"metadata": "sample metadata",
-		"title": "blocks per epoch title",
-		"summary": "blocks per epoch summary",
-		"expedited": false
-	}`
-
-	propMsgBody := fmt.Sprintf(template,
-		govAuthority,
-		paramsJSON,
-	)
-
-	err := writeFile(filepath.Join(c.validators[0].configDir(), "config", proposalBlocksPerEpochFilename), []byte(propMsgBody))
-	s.Require().NoError(err)
-}
-
-// writeFailingExpeditedProposal writes a governance proposal JSON file.
-// The proposal fails because only SoftwareUpgrade and CancelSoftwareUpgrade can be expedited.
-//
-//nolint:unused
-func (s *IntegrationTestSuite) writeFailingExpeditedProposal(c *chain, blocksPerEpoch int64) {
-	template := `
-	{
-		"messages":[
-		  {
-			"@type": "/cosmos.gov.v1.MsgExecLegacyContent",
-			"authority": "%s",
-			"content": {
-				"@type": "/cosmos.params.v1beta1.ParameterChangeProposal",
-				"title": "BlocksPerEpoch",
-				"description": "change blocks per epoch",
-				"changes": [{
-				  "subspace": "provider",
-				  "key": "BlocksPerEpoch",
-				  "value": "\"%d\""
-				}]
-			}
-		  }
-		],
-		"deposit": "100000000000000amantra",
-		"proposer": "sample proposer",
-		"metadata": "sample metadata",
-		"title": "blocks per epoch title",
-		"summary": "blocks per epoch summary",
-		"expedited": true
-	}`
-
-	propMsgBody := fmt.Sprintf(template,
-		govAuthority,
-		blocksPerEpoch,
-	)
-
-	err := writeFile(filepath.Join(c.validators[0].configDir(), "config", proposalFailExpedited), []byte(propMsgBody))
 	s.Require().NoError(err)
 }
 

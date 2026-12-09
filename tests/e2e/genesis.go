@@ -21,6 +21,8 @@ import (
 	feemarkettypes "github.com/cosmos/evm/x/feemarket/types"
 )
 
+const votingPeriod = 15 * time.Second
+
 func modifyGenesis(path, moniker, amountStr string, addrAll []sdk.AccAddress, basefee string, denom string) error {
 	_ = basefee
 	serverCtx := server.NewDefaultContext()
@@ -104,7 +106,6 @@ func modifyGenesis(path, moniker, amountStr string, addrAll []sdk.AccAddress, ba
 	threshold, _ := math.LegacyNewDecFromStr("0.000000000000000001")
 
 	maxDepositPeriod := 10 * time.Minute
-	votingPeriod := 15 * time.Second
 	expeditedVoting := 13 * time.Second
 
 	govStateLegacy := govlegacytypes.NewGenesisState(1,

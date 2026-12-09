@@ -60,9 +60,6 @@ func (s *IntegrationTestSuite) TestGov() {
 	s.GovCancelSoftwareUpgrade()
 	s.GovCommunityPoolSpend()
 
-	// TODO: uncomment in future if CCV is enabled
-	// s.testSetBlocksPerEpoch()
-	// s.ExpeditedProposalRejected()
 	s.GovSoftwareUpgradeExpedited()
 }
 
