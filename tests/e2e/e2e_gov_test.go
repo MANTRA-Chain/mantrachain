@@ -182,7 +182,7 @@ func (s *IntegrationTestSuite) verifyChainPassesUpgradeHeight(c *chain, valIdx, 
 
 			return currentHeight > upgradeHeight
 		},
-		30*time.Second,
+		2*time.Minute, // the upgrade height is up to 50 blocks of 2s away
 		5*time.Second,
 	)
 }
@@ -197,8 +197,8 @@ func (s *IntegrationTestSuite) submitGovCommand(chainAAPIEndpoint, sender string
 				s.Require().NoError(err)
 				return proposal.GetProposal().Status == expectedSuccessStatus
 			},
-			15*time.Second,
-			5*time.Second,
+			votingPeriod+10*time.Second, // a vote's status changes when voting ends
+			time.Second,
 		)
 	})
 }
