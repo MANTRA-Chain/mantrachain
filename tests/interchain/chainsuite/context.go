@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/moby/moby/client"
 	"github.com/cosmos/interchaintest/v11"
 	"github.com/cosmos/interchaintest/v11/testreporter"
+	"github.com/moby/moby/client"
 	"github.com/stretchr/testify/suite"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zaptest"

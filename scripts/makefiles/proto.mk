@@ -100,7 +100,7 @@ docs:
 	@make proto-download-deps
 	./scripts/generate-docs.sh
 
-	@if [ -n "$$(git status --porcelain)" ]; then \
+	@if [ -n "$$(git status --porcelain -- client/docs)" ]; then \
         echo "\033[91mSwagger docs are out of sync!!!\033[0m";\
         exit 1;\
     else \

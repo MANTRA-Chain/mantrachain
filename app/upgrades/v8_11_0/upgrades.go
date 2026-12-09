@@ -22,7 +22,9 @@ import (
 // its store, and the handler its entry in the x/upgrade module version map,
 // which RunMigrations leaves in place for modules no longer in the manager.
 // A reward transfer the provider received in its last block is still in its
-// pool, and goes to the community pool.
+// pool, and goes to the community pool one denom at a time: anyone could send
+// the pool a tokenfactory denom whose before-send hook fails, and that denom
+// is left behind rather than failing the upgrade.
 func CreateUpgradeHandler(
 	mm *module.Manager,
 	configurator module.Configurator,
@@ -37,10 +39,13 @@ func CreateUpgradeHandler(
 		versions.Delete([]byte(providertypes.ModuleName))
 
 		pool := authtypes.NewModuleAddress(providertypes.ConsumerRewardsPool)
-		if rewards := keepers.BankKeeper.GetAllBalances(ctx, pool); !rewards.IsZero() {
-			if err := keepers.DistrKeeper.FundCommunityPool(ctx, rewards, pool); err != nil {
-				return vm, err
+		for _, coin := range keepers.BankKeeper.GetAllBalances(ctx, pool) {
+			cacheCtx, write := ctx.CacheContext()
+			if err := keepers.DistrKeeper.FundCommunityPool(cacheCtx, sdk.NewCoins(coin), pool); err != nil {
+				ctx.Logger().Error("left in the provider's reward pool", "coin", coin, "err", err)
+				continue
 			}
+			write()
 		}
 
 		vm, err := mm.RunMigrations(ctx, configurator, vm)

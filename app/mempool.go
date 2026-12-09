@@ -28,6 +28,10 @@ func (app *App) configureEVMMempool(
 	}
 
 	mpConfig := evmconfig.ResolveMempoolConfig(app.AnteHandler(), appOpts, logger)
+	// as evmd does: a tx CometBFT admits but can never reap blocks its reap list
+	if err := evmconfig.ValidateReapBounds(appOpts, mpConfig.BlockGasLimit); err != nil {
+		panic(err)
+	}
 	txEncoder := evmmempool.NewTxEncoder(app.txConfig)
 	evmRechecker := evmmempool.NewTxRechecker(mpConfig.AnteHandler, txEncoder)
 	cosmosRechecker := evmmempool.NewTxRechecker(mpConfig.AnteHandler, txEncoder)

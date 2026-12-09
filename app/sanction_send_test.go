@@ -168,19 +168,19 @@ func TestSanctionBlocksEVMContractPayout(t *testing.T) {
 			_, err := app.MsgServiceRouter().Handler(msg)(ctx, msg)
 			require.NoError(t, err)
 
-			balance := func(addr common.Address) sdkmath.Int {
+			balance := func(ctx sdk.Context, addr common.Address) sdkmath.Int {
 				return app.BankKeeper.GetBalance(ctx, addr.Bytes(), FeeDenom).Amount
 			}
 
 			cacheCtx, _ := ctx.CacheContext()
 			err = callContract(t, app, cacheCtx, caller, sanctioned)
 			require.ErrorIs(t, err, sanctiontypes.ErrAccountBlacklisted)
-			require.Equal(t, sdkmath.NewInt(evmSpendTestBalance), balance(sanctioned))
-			require.True(t, balance(caller).IsZero())
+			require.Equal(t, sdkmath.NewInt(evmSpendTestBalance), balance(cacheCtx, sanctioned))
+			require.True(t, balance(cacheCtx, caller).IsZero())
 
 			require.NoError(t, callContract(t, app, ctx, caller, clean))
-			require.True(t, balance(clean).IsZero())
-			require.Equal(t, sdkmath.NewInt(evmSpendTestBalance), balance(caller))
+			require.True(t, balance(ctx, clean).IsZero())
+			require.Equal(t, sdkmath.NewInt(evmSpendTestBalance), balance(ctx, caller))
 		})
 	}
 }
