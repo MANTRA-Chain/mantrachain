@@ -50,6 +50,11 @@ func (app *App) configureEVMMempool(
 	app.SetCheckTxHandler(evmMempool.NewCheckTxHandler(app.TxDecode, checkTxTimeout))
 	app.SetInsertTxHandler(evmMempool.NewInsertTxHandler(app.TxDecode))
 	app.SetReapTxsHandler(evmMempool.NewReapTxsHandler())
+	// also follow blocks from Commit: CometBFT cancels the mempool's block
+	// header subscription when it lags, e.g. during block sync
+	app.SetPrepareCheckStater(func(ctx sdk.Context) {
+		evmMempool.NotifyNewBlockAt(ctx.BlockHeight())
+	})
 
 	abciProposalHandler := baseapp.NewDefaultProposalHandler(evmMempool, app)
 	abciProposalHandler.SetSignerExtractionAdapter(evmmempool.NewEthSignerExtractionAdapter(sdkmempool.NewDefaultSignerExtractionAdapter()))
