@@ -35,14 +35,6 @@
       }
     },
     {
-      "url": "./tmp-swagger-gen/interchain_security/ccv/provider/v1/query.swagger.json",
-      "operationIds": {
-        "rename": {
-          "Params": "ProviderParams"
-        }
-      }
-    },
-    {
       "url": "./tmp-swagger-gen/cosmwasm/wasm/v1/query.swagger.json",
       "operationIds": {
         "rename": {

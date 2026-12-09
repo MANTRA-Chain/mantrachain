@@ -567,18 +567,3 @@ func queryWasmContractSmart(endpoint, contractAddr, message string) (wasmTypes.Q
 
 	return contractResp, nil
 }
-
-// TODO: Uncomment this function when CCV module is added
-// func queryBlocksPerEpoch(endpoint string) (int64, error) {
-// 	body, err := httpGet(fmt.Sprintf("%s/interchain_security/ccv/provider/params", endpoint))
-// 	if err != nil {
-// 		return 0, fmt.Errorf("failed to execute HTTP request: %w", err)
-// 	}
-
-// 	var response providertypes.QueryParamsResponse
-// 	if err = cdc.UnmarshalJSON(body, &response); err != nil {
-// 		return 0, err
-// 	}
-
-// 	return response.Params.BlocksPerEpoch, nil
-// }

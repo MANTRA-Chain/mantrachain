@@ -62,8 +62,6 @@ const (
 	proposalMaxTotalBypassFilename   = "proposal_max_total_bypass.json"
 	proposalCommunitySpendFilename   = "proposal_community_spend.json"
 	proposalLSMParamUpdateFilename   = "proposal_lsm_param_update.json"
-	proposalBlocksPerEpochFilename   = "proposal_blocks_per_epoch.json"
-	proposalFailExpedited            = "proposal_fail_expedited.json"
 	proposalExpeditedSoftwareUpgrade = "proposal_expedited_software_upgrade.json"
 	proposalSoftwareUpgrade          = "proposal_software_upgrade.json"
 	proposalCancelSoftwareUpgrade    = "proposal_cancel_software_upgrade.json"
@@ -829,77 +827,6 @@ func (s *IntegrationTestSuite) writeLiquidStakingParamsUpdateProposal(c *chain, 
 	)
 
 	err := writeFile(filepath.Join(c.validators[0].configDir(), "config", proposalLSMParamUpdateFilename), []byte(propMsgBody))
-	s.Require().NoError(err)
-}
-
-// writeGovParamChangeProposalBlocksPerEpoch writes a governance proposal JSON file to change the `BlocksPerEpoch`
-// parameter to the provided `blocksPerEpoch`
-//
-//nolint:unused
-func (s *IntegrationTestSuite) writeGovParamChangeProposalBlocksPerEpoch(c *chain, paramsJSON string) {
-	template := `
-	{
-		"messages":[
-		  {
-			"@type": "/interchain_security.ccv.provider.v1.MsgUpdateParams",
-   			"authority": "%s",
-			"params": %s
-		  }
-		],
-		"deposit": "100000000000000amantra",
-		"proposer": "sample proposer",
-		"metadata": "sample metadata",
-		"title": "blocks per epoch title",
-		"summary": "blocks per epoch summary",
-		"expedited": false
-	}`
-
-	propMsgBody := fmt.Sprintf(template,
-		govAuthority,
-		paramsJSON,
-	)
-
-	err := writeFile(filepath.Join(c.validators[0].configDir(), "config", proposalBlocksPerEpochFilename), []byte(propMsgBody))
-	s.Require().NoError(err)
-}
-
-// writeFailingExpeditedProposal writes a governance proposal JSON file.
-// The proposal fails because only SoftwareUpgrade and CancelSoftwareUpgrade can be expedited.
-//
-//nolint:unused
-func (s *IntegrationTestSuite) writeFailingExpeditedProposal(c *chain, blocksPerEpoch int64) {
-	template := `
-	{
-		"messages":[
-		  {
-			"@type": "/cosmos.gov.v1.MsgExecLegacyContent",
-			"authority": "%s",
-			"content": {
-				"@type": "/cosmos.params.v1beta1.ParameterChangeProposal",
-				"title": "BlocksPerEpoch",
-				"description": "change blocks per epoch",
-				"changes": [{
-				  "subspace": "provider",
-				  "key": "BlocksPerEpoch",
-				  "value": "\"%d\""
-				}]
-			}
-		  }
-		],
-		"deposit": "100000000000000amantra",
-		"proposer": "sample proposer",
-		"metadata": "sample metadata",
-		"title": "blocks per epoch title",
-		"summary": "blocks per epoch summary",
-		"expedited": true
-	}`
-
-	propMsgBody := fmt.Sprintf(template,
-		govAuthority,
-		blocksPerEpoch,
-	)
-
-	err := writeFile(filepath.Join(c.validators[0].configDir(), "config", proposalFailExpedited), []byte(propMsgBody))
 	s.Require().NoError(err)
 }
 

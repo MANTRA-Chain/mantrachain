@@ -10,7 +10,6 @@ import (
 	distrkeeper "github.com/cosmos/cosmos-sdk/x/distribution/keeper"
 	stakingkeeper "github.com/cosmos/cosmos-sdk/x/staking/keeper"
 	upgradetypes "github.com/cosmos/cosmos-sdk/x/upgrade/types"
-	icsproviderkeeper "github.com/cosmos/interchain-security/v7/x/ccv/provider/keeper"
 )
 
 // Upgrade defines a struct containing necessary fields that a SoftwareUpgradeProposal
@@ -45,10 +44,8 @@ type Fork struct {
 
 type UpgradeKeepers struct {
 	// keepers
-	StakingKeeper stakingkeeper.Keeper
-	DistrKeeper   distrkeeper.Keeper
-	// provider
-	ProviderKeeper        icsproviderkeeper.Keeper
+	StakingKeeper         stakingkeeper.Keeper
+	DistrKeeper           distrkeeper.Keeper
 	ConsensusParamsKeeper consensusparamkeeper.Keeper
 
 	SanctionKeeper sanctionkeeper.Keeper

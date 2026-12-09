@@ -101,8 +101,8 @@ github.com/MANTRA-Chain/cosmos-sdk v0.0.0-20261208074017-49a59ba2a54e h1:gc1vYz/
 github.com/MANTRA-Chain/cosmos-sdk v0.0.0-20261208074017-49a59ba2a54e/go.mod h1:B/vxo8jp7mDsh4hIrgyd/VJaC2Bf1BjAX9PtnTPHP/4=
 github.com/MANTRA-Chain/cosmos-sdk/api v0.0.0-20261208074017-49a59ba2a54e h1:Sgu2ih9iq1YIAnw6WFVZ+Pahrn2UW4kYgjgNFPxZpRI=
 github.com/MANTRA-Chain/cosmos-sdk/api v0.0.0-20261208074017-49a59ba2a54e/go.mod h1:dIaFSbi5qspoEPRx7uc9VlHZKH3QIPsYvspJbyCyKww=
-github.com/MANTRA-Chain/evm v0.0.0-20261208122858-9a84e59a7a41 h1:Ii5VWEPedzhGQWg/LGPgSguDLujUJpJMkTgIPEa/DVI=
-github.com/MANTRA-Chain/evm v0.0.0-20261208122858-9a84e59a7a41/go.mod h1:04xgZCiyVGO17uhR7cgxNj+MTrqgOkxtJ+P66QxUASs=
+github.com/MANTRA-Chain/evm v0.0.0-20261209034723-ecbe307f38db h1:01gwyzPn6qIZo42+LVhnN3HmIOO476X0eJmwYcw0N9I=
+github.com/MANTRA-Chain/evm v0.0.0-20261209034723-ecbe307f38db/go.mod h1:04xgZCiyVGO17uhR7cgxNj+MTrqgOkxtJ+P66QxUASs=
 github.com/Microsoft/go-winio v0.6.2 h1:F2VQgta7ecxGYO8k3ZZz3RS8fVIXVxONVUPlNERoyfY=
 github.com/Microsoft/go-winio v0.6.2/go.mod h1:yd8OoFMLzJbo9gZq8j5qaps8bJ9aShtEA8Ipt1oGCvU=
 github.com/Microsoft/hcsshim v0.12.7 h1:MP6R1spmjxTE4EU4J3YsrTxn8CjvN9qwjTKJXldFaRg=
@@ -350,8 +350,6 @@ github.com/cosmos/ibc-go/v11 v11.2.0 h1:CgCJYCwf3FlA9U3IovQq/q7lfTJ0pll3GgqWAwWO
 github.com/cosmos/ibc-go/v11 v11.2.0/go.mod h1:iWlzLuCu+ctVbQwoVf5z51HE5e/NE8/pwnLVVDmP++4=
 github.com/cosmos/ics23/go v0.11.0 h1:jk5skjT0TqX5e5QJbEnwXIS2yI2vnmLOgpQPeM5RtnU=
 github.com/cosmos/ics23/go v0.11.0/go.mod h1:A8OjxPE67hHST4Icw94hOxxFEJMBG031xIGF/JHNIY0=
-github.com/cosmos/interchain-security/v7 v7.0.0-20260619143213-f6165bcb1b87 h1:xliyoS+Wl0c0oiwUjvDa85V5IDZXA2Uz/Qu8u+4aec4=
-github.com/cosmos/interchain-security/v7 v7.0.0-20260619143213-f6165bcb1b87/go.mod h1:/jQ+MjoIyQZNxXqpLI5iDri6J7TcRdYQHjWOdlCUHZE=
 github.com/cosmos/keyring v1.2.0 h1:8C1lBP9xhImmIabyXW4c3vFjjLiBdGCmfLUfeZlV1Yo=
 github.com/cosmos/keyring v1.2.0/go.mod h1:fc+wB5KTk9wQ9sDx0kFXB3A0MaeGHM9AwRStKOQ5vOA=
 github.com/cosmos/ledger-cosmos-go v1.0.1 h1:g8hwg3F0zJc04jKyG9j52In+PoFlrtqeFV2WsIqLtZU=
