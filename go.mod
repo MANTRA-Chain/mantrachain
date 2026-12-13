@@ -6,7 +6,7 @@ replace (
 	// use cosmos fork of keyring
 	github.com/99designs/keyring => github.com/cosmos/keyring v1.2.0
 
-	github.com/cosmos/evm => github.com/MANTRA-Chain/evm v0.6.6-v8-mantra-1
+	github.com/cosmos/evm => github.com/MANTRA-Chain/evm v0.6.6-v8-mantra-1.0.20261213042653-19767daaf817
 
 	github.com/cosmos/interchain-security/v7 => github.com/cosmos/interchain-security/v7 v7.0.0-20250408210344-06e0dc6bf6d6
 
