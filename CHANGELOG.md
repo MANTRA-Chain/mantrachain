@@ -1,5 +1,9 @@
 ## [unreleased]
 
+### IMPROVEMENTS
+
+- feat: leave out txs that can't pay their fee when building a proposal, so they can't reserve block gas for free.
+
 ### DEPENDENCIES
 
 - *(deps)* replace the private security forks with public releases: evm v0.6.6, cosmos-sdk v0.53.9, cometbft v0.38.27, wasmd v0.61.17 and wasmvm v3.0.10.
