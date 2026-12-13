@@ -102,10 +102,9 @@ func (ts *execTxSelector) SelectTxForProposal(goCtx context.Context, maxTxBytes,
 
 	// only execute and add the transaction if we have enough capacity
 	if txSize+ts.totalTxBytes <= maxTxBytes && (maxBlockGas == 0 || txGasLimit+ts.totalTxGas <= maxBlockGas) {
-		// Out of time, the proposal is closed: a tx that was not executed
-		// may not pay. The first tx always runs, so that a budget set too
-		// low slows the chain down instead of stopping it.
-		if ts.executed > 0 && ts.spent > ts.budget {
+		// Out of time, the proposal is closed as it stands, even empty: a tx
+		// that was not executed may not pay. The first tx always runs.
+		if ts.spent > ts.budget {
 			ts.outOfTime = true
 			return true
 		}
@@ -167,6 +166,8 @@ func (ts *execTxSelector) pays(ctx sdk.Context, tx sdk.Tx, txBz []byte) bool {
 	}
 	ts.txStore.Write()
 
+	// Not in simulation mode: wasmd would then not store uploaded code, and a
+	// message that uses it would fail here but not in the block.
 	err = try(func() error {
 		for _, msg := range tx.GetMsgs() {
 			if _, err := ts.app.MsgServiceRouter().Handler(msg)(txCtx, msg); err != nil {

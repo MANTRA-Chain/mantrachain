@@ -1,7 +1,6 @@
 package app
 
 import (
-	"context"
 	"encoding/json"
 	"fmt"
 	"math/big"
@@ -22,6 +21,9 @@ import (
 	"github.com/cosmos/cosmos-sdk/testutil/testdata"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	banktypes "github.com/cosmos/cosmos-sdk/x/bank/types"
+
+	wasmtestdata "github.com/CosmWasm/wasmd/x/wasm/keeper/testdata"
+	wasmtypes "github.com/CosmWasm/wasmd/x/wasm/types"
 
 	utiltx "github.com/cosmos/evm/testutil/tx"
 	feemarkettypes "github.com/cosmos/evm/x/feemarket/types"
@@ -279,6 +281,7 @@ func TestProposalExec(t *testing.T) {
 		{"evm drain", c.evmDrain},
 		{"failed messages", c.failedMsgs},
 		{"base fee", c.baseFeeRise},
+		{"wasm drain", c.wasmDrain},
 	}
 	for _, tc := range cases {
 		ok := t.Run(tc.name, func(t *testing.T) {
@@ -403,12 +406,46 @@ func (c *execChain) baseFeeRise() {
 	require.NoError(t, c.app.Mempool().Remove(decoded))
 }
 
-// Out of time, the node closes its proposal at the next tx that would fit.
+// A tx uploads wasm code and instantiates it with all its sender has. The
+// sender's next tx can then not pay, so the node does not propose it.
+func (c *execChain) wasmDrain() {
+	t := c.t
+	const uploadGas = 10_000_000
+	key, _, spammer := testdata.KeyTestPubAddr()
+	c.fund(spammer)
+
+	price := 2 * c.baseFee()
+	codeID, err := c.app.WasmKeeper.PeekAutoIncrementID(c.committed(), wasmtypes.KeySequenceCodeID)
+	require.NoError(t, err)
+	all := sdkmath.NewInt(execTestFunds).Sub(fee(uploadGas, price))
+	drain := c.tx(key, 0, uploadGas, price,
+		&wasmtypes.MsgStoreCode{Sender: spammer.String(), WASMByteCode: wasmtestdata.HackatomContractWasm()},
+		&wasmtypes.MsgInstantiateContract{
+			Sender: spammer.String(),
+			CodeID: codeID,
+			Label:  "drain",
+			Msg:    []byte(fmt.Sprintf(`{"verifier":%q,"beneficiary":%q}`, spammer.String(), spammer.String())),
+			Funds:  sdk.NewCoins(sdk.NewCoin(FeeDenom, all)),
+		},
+	)
+	spam := c.tx(key, 1, spamGas, price, send(spammer, spammer, sdkmath.OneInt()))
+	require.Zero(t, c.checkTx(drain))
+	require.Zero(t, c.checkTx(spam), "CheckTx admits it")
+
+	require.Equal(t, ids(drain), c.propose())
+	require.Zero(t, failed(c.finalize(drain)))
+	require.True(t, c.balance(spammer).IsZero())
+	require.Empty(t, c.propose(), "the spam tx is not proposed later either")
+}
+
+// Out of time, the node closes its proposal at the next tx that would fit,
+// even an empty one: here the first tx took all the time and was left out.
 func TestProposalExecOutOfTime(t *testing.T) {
-	ctx := context.Background()
+	ctx := sdk.Context{}
 	ts := &execTxSelector{
 		logger:   log.NewNopLogger(),
 		budget:   time.Nanosecond,
+		begun:    true, // without a state branch, a tx would be taken as it comes
 		executed: 1,
 		spent:    time.Second,
 	}
