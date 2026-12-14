@@ -2,23 +2,11 @@
 
 ### BUG-FIXES
 
-- fix: decode the Connect oracle vote-extension pseudo-txs indexed in blocks from the oracle era as a placeholder tx in the tx gRPC/REST service and CLI, so tx queries no longer depend on the cosmos-sdk fork skipping undecodable txs.
+- fix: decode the Connect oracle vote-extension pseudo-txs indexed in blocks from the oracle era as a placeholder tx in the tx gRPC/REST service and CLI, so tx queries no longer depend on the cosmos-sdk fork skipping undecodable txs ([#717](https://github.com/MANTRA-Chain/mantrachain/pull/717)).
 
-### DEPENDENCIES
+## v8.10.0
 
-- *(deps)* replace the private security forks with public releases: evm v0.6.6, cosmos-sdk v0.53.9, cometbft v0.38.27, wasmd v0.61.17 and wasmvm v3.0.10.
-
-## v8.10.0-pre.1
-
-*Nov 24, 2026*
-
-### FEATURES
-
-- feat: replace the v8.9.0-pre.4 upgrade handler with v8.10.0-pre.1, a no-op on chains that already ran v8.9.0-pre.4, and bump evm, cosmos-sdk and cometbft for unreleased security fixes and the Osaka MODEXP and P256VERIFY precompiles.
-
-## v8.9.0-pre.4
-
-*Nov 18, 2026*
+*Dec 7, 2026*
 
 ### STATE BREAKING
 
@@ -26,8 +14,12 @@
 
 ### FEATURES
 
-- feat: replace the v8.8.0 upgrade handler with v8.9.0-pre.4 and bump evm, wasmd and wasmvm for unreleased security fixes.
+- feat: replace the v8.8.0 upgrade handler with v8.10.0-pre.1, a no-op on chains that already ran the internal v8.9.0-pre.4 upgrade, and bump evm, cosmos-sdk, cometbft, wasmd and wasmvm for security fixes and the Osaka MODEXP and P256VERIFY precompiles.
 - feat: add sanctioners to x/sanction for fast-path sanctioning ([#712](https://github.com/MANTRA-Chain/mantrachain/pull/712)).
+
+### DEPENDENCIES
+
+- *(deps)* replace the private security forks with public releases: evm v0.6.6, cosmos-sdk v0.53.9, cometbft v0.38.27, wasmd v0.61.17 and wasmvm v3.0.10.
 
 ## v8.8.0
 
