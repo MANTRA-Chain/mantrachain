@@ -2,7 +2,7 @@
 
 ### BUG-FIXES
 
-- fix: decode the Connect oracle vote-extension pseudo-txs indexed in blocks from the oracle era as a placeholder tx in the tx gRPC/REST service and CLI, so tx queries no longer depend on the cosmos-sdk fork skipping undecodable txs ([#717](https://github.com/MANTRA-Chain/mantrachain/pull/717)).
+- Problem: tx queries fail on Connect oracle pseudo-txs without the sdk fork ([#717](https://github.com/MANTRA-Chain/mantrachain/pull/717)).
 
 ## v8.10.0
 
@@ -11,15 +11,11 @@
 ### STATE BREAKING
 
 - feat: remove interchain accounts module ([#713](https://github.com/MANTRA-Chain/mantrachain/pull/713)).
+- Problem: recent patches are outdated ([#715](https://github.com/MANTRA-Chain/mantrachain/pull/715)).
 
-### FEATURES
+### BUG-FIXES
 
-- feat: replace the v8.8.0 upgrade handler with v8.10.0-pre.1, a no-op on chains that already ran the internal v8.9.0-pre.4 upgrade, and bump evm, cosmos-sdk, cometbft, wasmd and wasmvm for security fixes and the Osaka MODEXP and P256VERIFY precompiles.
-- feat: add sanctioners to x/sanction for fast-path sanctioning ([#712](https://github.com/MANTRA-Chain/mantrachain/pull/712)).
-
-### DEPENDENCIES
-
-- *(deps)* replace the private security forks with public releases: evm v0.6.6, cosmos-sdk v0.53.9, cometbft v0.38.27, wasmd v0.61.17 and wasmvm v3.0.10.
+- Problem: sdk tests fail when run with mantrachain's go version ([#711](https://github.com/MANTRA-Chain/mantrachain/pull/711)).
 
 ## v8.8.0
 
