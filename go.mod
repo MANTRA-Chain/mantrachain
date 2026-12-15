@@ -33,8 +33,7 @@ replace (
 	// Direct cosmos-sdk branch link: https://github.com/MANTRA-Chain/cosmos-sdk/tree/mantra/v0.53.9, current branch: mantra/v0.53.9
 	// Direct commit link: https://github.com/MANTRA-Chain/cosmos-sdk/tree/ca8fe87b01da02eba39fbdbe5a86682546f34b97
 	// Direct tag link: https://github.com/MANTRA-Chain/cosmos-sdk/tree/v0.53.9-v8-mantra-1
-	// github.com/cosmos/cosmos-sdk => github.com/MANTRA-Chain/cosmos-sdk v0.53.9-v8-mantra-1
-	github.com/cosmos/cosmos-sdk => github.com/yihuang/cosmos-sdk v0.43.0-beta1.0.20261215014533-64758704eb1b
+	github.com/cosmos/cosmos-sdk => github.com/MANTRA-Chain/cosmos-sdk v0.53.9-v8-mantra-1.0.20261215025638-b0ff3537be7d
 )
 
 require (
