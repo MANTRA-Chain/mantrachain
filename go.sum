@@ -107,10 +107,10 @@ github.com/GoogleCloudPlatform/opentelemetry-operations-go/internal/resourcemapp
 github.com/Knetic/govaluate v3.0.1-0.20171022003610-9aa49832a739+incompatible/go.mod h1:r7JcOSlj0wfOMncg0iLm8Leh48TZaKVeNIfJntJ2wa0=
 github.com/MANTRA-Chain/connect/v2 v2.3.0-mantra-1.4 h1:ATp+qZDOpRFU8FiH+VKId3UZlmEwlyau0c2Z1eunIB4=
 github.com/MANTRA-Chain/connect/v2 v2.3.0-mantra-1.4/go.mod h1:tujhWIP46K4z5l5Swqxyurakq1+sq14RtHfkVHrZSPU=
-github.com/MANTRA-Chain/cosmos-sdk v0.53.9-v8-mantra-1.0.20261215074959-998f301f3576 h1:FiLlYcev5YwkfKPkiH9u3woPYi9hQgoIU5c4TKy/bpA=
-github.com/MANTRA-Chain/cosmos-sdk v0.53.9-v8-mantra-1.0.20261215074959-998f301f3576/go.mod h1:ooapuGbQQptK+yGkVZafvTHXhwx5VV89SZDnvcv3Uac=
-github.com/MANTRA-Chain/cosmos-sdk/api v0.0.0-20261215074959-998f301f3576 h1:Ivg8tVzRv2/d1Ow16P5r/UFZiiE8HkEG1gx6f2hSb6U=
-github.com/MANTRA-Chain/cosmos-sdk/api v0.0.0-20261215074959-998f301f3576/go.mod h1:VIH3FLXQ2KWCkzkqXSThA9npvg0LgSBxBRzVSRoJWeg=
+github.com/MANTRA-Chain/cosmos-sdk v0.53.9-v8-mantra-1.0.20261215082907-e868bb4aeee8 h1:alABcSa3KzKxAF1wRZ5IUHsrIeZWAPWVRp6D9tDp3ac=
+github.com/MANTRA-Chain/cosmos-sdk v0.53.9-v8-mantra-1.0.20261215082907-e868bb4aeee8/go.mod h1:ooapuGbQQptK+yGkVZafvTHXhwx5VV89SZDnvcv3Uac=
+github.com/MANTRA-Chain/cosmos-sdk/api v0.0.0-20261215082907-e868bb4aeee8 h1:qIr9NnS4vOcf1+6HhLxYXkhRaSUZ4tq9dykzxEctGSg=
+github.com/MANTRA-Chain/cosmos-sdk/api v0.0.0-20261215082907-e868bb4aeee8/go.mod h1:VIH3FLXQ2KWCkzkqXSThA9npvg0LgSBxBRzVSRoJWeg=
 github.com/MANTRA-Chain/evm v0.6.6-v8-mantra-1.0.20261215051144-a0ef6633252f h1:i2E9DX9B00qx/rq8PH+w71S0zab9dWH85RfsZcKuUWU=
 github.com/MANTRA-Chain/evm v0.6.6-v8-mantra-1.0.20261215051144-a0ef6633252f/go.mod h1:LeGZzpunXiTwgHHcPNEbVB/j04CFXV8muotjbKE7V9c=
 github.com/Microsoft/go-winio v0.6.2 h1:F2VQgta7ecxGYO8k3ZZz3RS8fVIXVxONVUPlNERoyfY=
