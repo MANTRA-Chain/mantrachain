@@ -115,7 +115,7 @@ var execPolicy = baseapp.ExecModePolicy{
 }
 
 // verifyTx executes tx on top of the txs selected so far and reports whether its
-// ante handler passed, which is when it verifyTx in the block.
+// ante handler passed.
 func (ts *execTxSelector) verifyTx(tx sdk.Tx, txBz []byte) bool {
 	ts.executed++
 
@@ -124,9 +124,8 @@ func (ts *execTxSelector) verifyTx(tx sdk.Tx, txBz []byte) bool {
 	txCtx := ts.ctx.WithTxBytes(txBz)
 
 	// The ante events are nil until the ante handler has passed.
-	_, result, _, err := ts.app.RunTxWithContext(txCtx, execPolicy, false, tx)
-	// ignore errors that's not caused by message handler
-	if result == nil && err != nil {
+	_, _, anteEvents, err := ts.app.RunTxWithContext(txCtx, execPolicy, false, tx)
+	if err != nil && anteEvents == nil {
 		ts.dropped++
 		ts.logger.Debug("left out tx that would not pay its fee", "err", err)
 		return false
