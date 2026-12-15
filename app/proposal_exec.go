@@ -70,7 +70,7 @@ func (ts *execTxSelector) SelectTxForProposal(goCtx context.Context, maxTxBytes,
 
 	// only execute and add the transaction if we have enough capacity
 	if txSize+ts.totalTxBytes > maxTxBytes {
-		return true // reached capacity
+		return ts.totalTxBytes >= maxTxBytes // skip this tx unless capacity is exhausted
 	}
 
 	var txGasLimit uint64
@@ -82,7 +82,7 @@ func (ts *execTxSelector) SelectTxForProposal(goCtx context.Context, maxTxBytes,
 		txGasLimit = gasTx.GetGas()
 
 		if txGasLimit+ts.totalTxGas > maxBlockGas {
-			return true // reached capacity
+			return ts.totalTxGas >= maxBlockGas // skip this tx unless capacity is exhausted
 		}
 	}
 
