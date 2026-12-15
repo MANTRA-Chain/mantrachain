@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"os"
+	"slices"
 	"testing"
 	"time"
 
@@ -152,6 +153,20 @@ func TestQueryTxConfig_Decoder(t *testing.T) {
 			_, err = wrapped.TxDecoder()(bz)
 			require.Error(t, err, "bytes %x", bz)
 		}
+	})
+
+	t.Run("undecodable bytes with the zstd magic get the placeholder", func(t *testing.T) {
+		// the payload is not checked: the magic alone selects the placeholder
+		bz := slices.Concat(connectVoteExtensionMagic, []byte("junk"))
+		_, err := base.TxDecoder()(bz)
+		require.Error(t, err)
+
+		tx, err := wrapped.TxDecoder()(bz)
+		require.NoError(t, err)
+		memoTx, ok := tx.(sdk.TxWithMemo)
+		require.True(t, ok)
+		require.Equal(t, ConnectVoteExtensionMemo, memoTx.GetMemo())
+		require.Empty(t, tx.GetMsgs())
 	})
 
 	t.Run("wrapping is idempotent", func(t *testing.T) {

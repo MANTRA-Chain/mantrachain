@@ -1,5 +1,9 @@
 ## [unreleased]
 
+### IMPROVEMENTS
+
+- feat: leave out txs that can't pay their fee when building a proposal, so they can't reserve block gas for free.
+
 ### BUG-FIXES
 
 - Problem: tx queries fail on Connect oracle pseudo-txs without the sdk fork ([#717](https://github.com/MANTRA-Chain/mantrachain/pull/717)).
@@ -12,6 +16,9 @@
 
 - feat: remove interchain accounts module ([#713](https://github.com/MANTRA-Chain/mantrachain/pull/713)).
 - Problem: recent patches are outdated ([#715](https://github.com/MANTRA-Chain/mantrachain/pull/715)).
+  - replace the v8.8.0 upgrade handler with v8.10.0-pre.1, a no-op on chains that already ran the internal v8.9.0-pre.4 upgrade. The upgrade plan name of this release is `v8.10.0-pre.1`.
+  - add sanctioners to x/sanction for fast-path sanctioning.
+  - replace the private security forks with public releases: evm v0.6.6, cosmos-sdk v0.53.9, cometbft v0.38.27, wasmd v0.61.17 and wasmvm v3.0.10, for security fixes and the Osaka MODEXP and P256VERIFY precompiles.
 
 ### BUG-FIXES
 

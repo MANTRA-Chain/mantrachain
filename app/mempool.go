@@ -43,6 +43,10 @@ func (app *App) configureEVMMempool(
 
 	abciProposalHandler := baseapp.NewDefaultProposalHandler(evmMempool, app)
 	abciProposalHandler.SetSignerExtractionAdapter(evmmempool.NewEthSignerExtractionAdapter(sdkmempool.NewDefaultSignerExtractionAdapter()))
+	abciProposalHandler.SetTxSelector(&execTxSelector{
+		app:    app,
+		logger: logger.With("module", "proposal-exec"),
+	})
 
 	return abciProposalHandler.PrepareProposalHandler(), abciProposalHandler.ProcessProposalHandler()
 }
