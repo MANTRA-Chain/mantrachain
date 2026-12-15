@@ -3,37 +3,15 @@ package app
 import (
 	"context"
 	"fmt"
-	"time"
 
 	cmttypes "github.com/cometbft/cometbft/types"
-	"github.com/spf13/cast"
 
 	"cosmossdk.io/log"
 	storetypes "cosmossdk.io/store/types"
 
 	"github.com/cosmos/cosmos-sdk/baseapp"
-	servertypes "github.com/cosmos/cosmos-sdk/server/types"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 )
-
-const (
-	// FlagProposalExecBudget is the app.toml key for the time a proposer may
-	// spend executing txs per proposal. Zero or less turns execution off.
-	FlagProposalExecBudget    = "mempool.proposal-exec-budget"
-	DefaultProposalExecBudget = time.Second
-)
-
-func proposalExecBudget(appOpts servertypes.AppOptions) time.Duration {
-	v := appOpts.Get(FlagProposalExecBudget)
-	if v == nil {
-		return DefaultProposalExecBudget
-	}
-	budget, err := cast.ToDurationE(v)
-	if err != nil {
-		panic(fmt.Errorf("invalid %s: %w", FlagProposalExecBudget, err))
-	}
-	return budget
-}
 
 // execTxSelector is the sdk's default tx selector, except that it executes a
 // tx before adding it to the proposal and leaves out those that fail to pay
@@ -48,10 +26,12 @@ func proposalExecBudget(appOpts servertypes.AppOptions) time.Duration {
 // Execution happens on a branch of the committed state that is dropped with
 // the proposal. The sdk has verified every tx it hands over and copes with one
 // that is then not selected, so ProcessProposal needs no change.
+//
+// The block gas limit alone bounds what a proposal executes: timeout_propose
+// has to leave a proposer the time to fill a block.
 type execTxSelector struct {
 	app    *App
 	logger log.Logger
-	budget time.Duration
 
 	totalTxBytes uint64
 	totalTxGas   uint64
@@ -63,11 +43,9 @@ type execTxSelector struct {
 	begun bool
 	// txStore branches the state branch for one tx. A tx leaves it clean for
 	// the next, unless it fails and leaves writes behind.
-	txStore   storetypes.CacheMultiStore
-	spent     time.Duration
-	executed  int
-	dropped   int
-	outOfTime bool
+	txStore  storetypes.CacheMultiStore
+	executed int
+	dropped  int
 }
 
 var _ baseapp.TxSelector = (*execTxSelector)(nil)
@@ -80,16 +58,14 @@ func (ts *execTxSelector) SelectedTxs(_ context.Context) [][]byte {
 
 // Clear ends a proposal: the sdk calls it when PrepareProposal returns.
 func (ts *execTxSelector) Clear() {
-	if ts.dropped > 0 || ts.outOfTime {
+	if ts.dropped > 0 {
 		ts.logger.Info("left txs out of the proposal",
 			"height", ts.ctx.BlockHeight(),
 			"executed", ts.executed,
 			"dropped", ts.dropped,
-			"out_of_time", ts.outOfTime,
-			"spent", ts.spent.String(),
 		)
 	}
-	*ts = execTxSelector{app: ts.app, logger: ts.logger, budget: ts.budget}
+	*ts = execTxSelector{app: ts.app, logger: ts.logger}
 }
 
 func (ts *execTxSelector) SelectTxForProposal(goCtx context.Context, maxTxBytes, maxBlockGas uint64, memTx sdk.Tx, txBz []byte) bool {
@@ -101,24 +77,13 @@ func (ts *execTxSelector) SelectTxForProposal(goCtx context.Context, maxTxBytes,
 	}
 
 	// only execute and add the transaction if we have enough capacity
-	if txSize+ts.totalTxBytes <= maxTxBytes && (maxBlockGas == 0 || txGasLimit+ts.totalTxGas <= maxBlockGas) {
-		// Out of time, the proposal is closed as it stands, even empty: a tx
-		// that was not executed may not pay. The first tx always runs.
-		if ts.spent > ts.budget {
-			ts.outOfTime = true
-			return true
+	if txSize+ts.totalTxBytes <= maxTxBytes && (maxBlockGas == 0 || txGasLimit+ts.totalTxGas <= maxBlockGas) &&
+		ts.pays(sdk.UnwrapSDKContext(goCtx), memTx, txBz) {
+		if maxBlockGas > 0 {
+			ts.totalTxGas += txGasLimit
 		}
-
-		start := time.Now()
-		pays := ts.pays(sdk.UnwrapSDKContext(goCtx), memTx, txBz)
-		ts.spent += time.Since(start)
-		if pays {
-			if maxBlockGas > 0 {
-				ts.totalTxGas += txGasLimit
-			}
-			ts.totalTxBytes += txSize
-			ts.selectedTxs = append(ts.selectedTxs, txBz)
-		}
+		ts.totalTxBytes += txSize
+		ts.selectedTxs = append(ts.selectedTxs, txBz)
 	}
 
 	// check if we've reached capacity; if so, we cannot select any more transactions

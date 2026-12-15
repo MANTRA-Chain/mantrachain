@@ -13,7 +13,6 @@ import (
 	cmttypes "github.com/cometbft/cometbft/types"
 	"github.com/stretchr/testify/require"
 
-	"cosmossdk.io/log"
 	sdkmath "cosmossdk.io/math"
 
 	cryptotypes "github.com/cosmos/cosmos-sdk/crypto/types"
@@ -436,25 +435,4 @@ func (c *execChain) wasmDrain() {
 	require.Zero(t, failed(c.finalize(drain)))
 	require.True(t, c.balance(spammer).IsZero())
 	require.Empty(t, c.propose(), "the spam tx is not proposed later either")
-}
-
-// Out of time, the node closes its proposal at the next tx that would fit,
-// even an empty one: here the first tx took all the time and was left out.
-func TestProposalExecOutOfTime(t *testing.T) {
-	ctx := sdk.Context{}
-	ts := &execTxSelector{
-		logger:   log.NewNopLogger(),
-		budget:   time.Nanosecond,
-		begun:    true, // without a state branch, a tx would be taken as it comes
-		executed: 1,
-		spent:    time.Second,
-	}
-	tx := []byte("tx")
-
-	require.False(t, ts.SelectTxForProposal(ctx, 1, 0, nil, tx), "a tx that does not fit is passed over")
-	require.True(t, ts.SelectTxForProposal(ctx, 100, 0, nil, tx))
-	require.Empty(t, ts.SelectedTxs(ctx))
-
-	ts.Clear()
-	require.Equal(t, &execTxSelector{logger: ts.logger, budget: time.Nanosecond}, ts)
 }

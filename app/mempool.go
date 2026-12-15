@@ -43,13 +43,10 @@ func (app *App) configureEVMMempool(
 
 	abciProposalHandler := baseapp.NewDefaultProposalHandler(evmMempool, app)
 	abciProposalHandler.SetSignerExtractionAdapter(evmmempool.NewEthSignerExtractionAdapter(sdkmempool.NewDefaultSignerExtractionAdapter()))
-	if budget := proposalExecBudget(appOpts); budget > 0 {
-		abciProposalHandler.SetTxSelector(&execTxSelector{
-			app:    app,
-			logger: logger.With("module", "proposal-exec"),
-			budget: budget,
-		})
-	}
+	abciProposalHandler.SetTxSelector(&execTxSelector{
+		app:    app,
+		logger: logger.With("module", "proposal-exec"),
+	})
 
 	return abciProposalHandler.PrepareProposalHandler(), abciProposalHandler.ProcessProposalHandler()
 }
