@@ -98,6 +98,10 @@ func NewRootCmd() *cobra.Command {
 				initClientCtx = initClientCtx.WithTxConfig(txConfig)
 			}
 
+			// tx queries decode committed txs; tolerate the Connect oracle
+			// vote-extension pseudo-txs indexed in historical blocks.
+			initClientCtx = initClientCtx.WithTxConfig(app.NewQueryTxConfig(initClientCtx.TxConfig))
+
 			if err := client.SetCmdClientContextHandler(initClientCtx, cmd); err != nil {
 				return err
 			}

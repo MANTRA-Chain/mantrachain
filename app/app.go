@@ -1417,6 +1417,9 @@ func RegisterSwaggerAPI(ctx client.Context, rtr *mux.Router) {
 
 // RegisterTxService implements the Application.RegisterTxService method.
 func (app *App) RegisterTxService(clientCtx client.Context) {
+	// The tx service decodes committed txs with clientCtx.TxConfig; tolerate the
+	// Connect oracle vote-extension pseudo-txs indexed in historical blocks.
+	clientCtx = clientCtx.WithTxConfig(NewQueryTxConfig(clientCtx.TxConfig))
 	authtx.RegisterTxService(app.GRPCQueryRouter(), clientCtx, app.Simulate, app.interfaceRegistry)
 }
 
