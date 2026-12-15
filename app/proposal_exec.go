@@ -123,9 +123,13 @@ func (ts *execTxSelector) verifyTx(tx sdk.Tx, txBz []byte) bool {
 	// checked.
 	txCtx := ts.ctx.WithTxBytes(txBz)
 
+	blockGas := ts.ctx.BlockGasMeter()
+	charged := blockGas.GasConsumed()
 	// The ante events are nil until the ante handler has passed.
 	_, _, anteEvents, err := ts.app.RunTxWithContext(txCtx, execPolicy, false, tx)
 	if err != nil && anteEvents == nil {
+		// a tx that is left out takes none of the block's gas
+		blockGas.RefundGas(blockGas.GasConsumed()-charged, "left out tx")
 		ts.dropped++
 		ts.logger.Debug("left out tx that would not pay its fee", "err", err)
 		return false
