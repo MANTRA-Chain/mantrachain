@@ -107,8 +107,6 @@ github.com/GoogleCloudPlatform/opentelemetry-operations-go/internal/resourcemapp
 github.com/Knetic/govaluate v3.0.1-0.20171022003610-9aa49832a739+incompatible/go.mod h1:r7JcOSlj0wfOMncg0iLm8Leh48TZaKVeNIfJntJ2wa0=
 github.com/MANTRA-Chain/connect/v2 v2.3.0-mantra-1.4 h1:ATp+qZDOpRFU8FiH+VKId3UZlmEwlyau0c2Z1eunIB4=
 github.com/MANTRA-Chain/connect/v2 v2.3.0-mantra-1.4/go.mod h1:tujhWIP46K4z5l5Swqxyurakq1+sq14RtHfkVHrZSPU=
-github.com/MANTRA-Chain/cosmos-sdk v0.53.9-v8-mantra-1 h1:NdG8op0rLAo8MVQc1odPh8hEtxUa5X9EGohOWBUaWX0=
-github.com/MANTRA-Chain/cosmos-sdk v0.53.9-v8-mantra-1/go.mod h1:ooapuGbQQptK+yGkVZafvTHXhwx5VV89SZDnvcv3Uac=
 github.com/MANTRA-Chain/cosmos-sdk/api v0.0.0-20260402055312-eca3f45af560 h1:jIGUazddAlq06l1XBIPqHGUidADxZcL8/LxLGoEFnZU=
 github.com/MANTRA-Chain/cosmos-sdk/api v0.0.0-20260402055312-eca3f45af560/go.mod h1:VIH3FLXQ2KWCkzkqXSThA9npvg0LgSBxBRzVSRoJWeg=
 github.com/MANTRA-Chain/evm v0.6.6-v8-mantra-1.0.20261214011100-4f4c9affb29f h1:knUAIwHic/10l1DYkQrnUcsXXaTeq0wae5fExnCA9oY=
@@ -1186,6 +1184,8 @@ github.com/xeipuuv/gojsonschema v1.2.0/go.mod h1:anYRn/JVcOK2ZgGU+IjEV4nwlhoK5sQ
 github.com/xiang90/probing v0.0.0-20190116061207-43a291ad63a2/go.mod h1:UETIi67q53MR2AWcXfiuqkDkRtnGDLqkBTpCHuJHxtU=
 github.com/xrash/smetrics v0.0.0-20240521201337-686a1a2994c1 h1:gEOO8jv9F4OT7lGCjxCBTO/36wtF6j2nSip77qHd4x4=
 github.com/xrash/smetrics v0.0.0-20240521201337-686a1a2994c1/go.mod h1:Ohn+xnUBiLI6FVj/9LpzZWtj1/D6lUovWYBkxHVV3aM=
+github.com/yihuang/cosmos-sdk v0.43.0-beta1.0.20261215014533-64758704eb1b h1:cqbxvPh7xx6T0gKEycdSYbHTgInCpfsfKlP/VzUpweo=
+github.com/yihuang/cosmos-sdk v0.43.0-beta1.0.20261215014533-64758704eb1b/go.mod h1:ooapuGbQQptK+yGkVZafvTHXhwx5VV89SZDnvcv3Uac=
 github.com/yihuang/go-abi v0.1.1 h1:5MHV/wOz0wywsb9IhaZmHLhBNAF5EzSXisPyv3gN5Rs=
 github.com/yihuang/go-abi v0.1.1/go.mod h1:btymTlqoiLCR8Gj5bppalyNPSzQYUfK6YROYsihjGS4=
 github.com/yuin/goldmark v1.1.27/go.mod h1:3hX8gzYuyVAZsxl0MRgGTJEmQBFcNTphYh9decYSb74=

@@ -39,11 +39,8 @@ type execTxSelector struct {
 
 	// ctx is the proposal's block context over the state branch, made for
 	// the first tx to execute. It stays zero if the txs cannot be executed.
-	ctx   sdk.Context
-	begun bool
-	// txStore branches the state branch for one tx. A tx leaves it clean for
-	// the next, unless it fails and leaves writes behind.
-	txStore  storetypes.CacheMultiStore
+	ctx      sdk.Context
+	begun    bool
 	executed int
 	dropped  int
 }
@@ -90,9 +87,16 @@ func (ts *execTxSelector) SelectTxForProposal(goCtx context.Context, maxTxBytes,
 	return ts.totalTxBytes >= maxTxBytes || (maxBlockGas > 0 && ts.totalTxGas >= maxBlockGas)
 }
 
+// execPolicy is how FinalizeBlock runs a tx, less what it does to the mempool.
+var execPolicy = baseapp.ExecModePolicy{
+	SkipStatelessChecks: true, // the sdk's verification has just run them
+	ExecuteMsgs:         true,
+	EnforceBlockGas:     true,
+	CommitMsgs:          true,
+}
+
 // pays executes tx on top of the txs selected so far and reports whether its
-// ante handler passed, which is when it pays in the block. As in FinalizeBlock,
-// what its messages do is kept only if they all succeed.
+// ante handler passed, which is when it pays in the block.
 func (ts *execTxSelector) pays(ctx sdk.Context, tx sdk.Tx, txBz []byte) bool {
 	if !ts.begun {
 		ts.begun = true
@@ -103,55 +107,19 @@ func (ts *execTxSelector) pays(ctx sdk.Context, tx sdk.Tx, txBz []byte) bool {
 	}
 	ts.executed++
 
-	if ts.txStore == nil {
-		ts.txStore = ts.ctx.MultiStore().CacheMultiStore()
-	}
 	// The sdk has just verified the signatures; the sequences are still
 	// checked.
 	txCtx := ts.ctx.
-		WithMultiStore(ts.txStore).
 		WithTxBytes(txBz).
 		WithGasMeter(storetypes.NewInfiniteGasMeter()).
-		WithEventManager(sdk.NewEventManager()).
 		WithIsSigverifyTx(false)
-
-	err := try(func() error {
-		newCtx, err := ts.app.AnteHandler()(txCtx, tx, false)
-		if !newCtx.IsZero() {
-			// keep what the ante handler set up, such as the tx gas meter
-			txCtx = newCtx.WithMultiStore(ts.txStore)
-		}
-		return err
-	})
-	if err != nil {
+	// The ante events are nil until the ante handler has passed.
+	_, _, anteEvents, err := ts.app.RunTxWithContext(txCtx, execPolicy, false, tx)
+	if err != nil && anteEvents == nil {
 		ts.dropped++
-		ts.txStore = nil
 		ts.logger.Debug("left out tx that would not pay its fee", "err", err)
 		return false
 	}
-	ts.txStore.Write()
-
-	// Not in simulation mode: wasmd would then not store uploaded code, and a
-	// message that uses it would fail here but not in the block.
-	err = try(func() error {
-		for _, msg := range tx.GetMsgs() {
-			if _, err := ts.app.MsgServiceRouter().Handler(msg)(txCtx, msg); err != nil {
-				return err
-			}
-		}
-		return nil
-	})
-	if err == nil {
-		ts.txStore.Write()
-	} else {
-		ts.txStore = nil
-	}
-
-	// FinalizeBlock charges the block gas meter after every tx, and wasmd
-	// tells the txs of a block apart by it.
-	blockGas := ts.ctx.BlockGasMeter()
-	blockGas.ConsumeGas(min(txCtx.GasMeter().GasConsumedToLimit(), blockGas.GasRemaining()), "block gas meter")
-
 	return true
 }
 
