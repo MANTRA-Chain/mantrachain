@@ -74,20 +74,35 @@ func (ts *execTxSelector) SelectTxForProposal(goCtx context.Context, maxTxBytes,
 	}
 
 	// only execute and add the transaction if we have enough capacity
-	if txSize+ts.totalTxBytes <= maxTxBytes && (maxBlockGas == 0 || txGasLimit+ts.totalTxGas <= maxBlockGas) &&
-		ts.pays(sdk.UnwrapSDKContext(goCtx), memTx, txBz) {
-		if maxBlockGas > 0 {
-			ts.totalTxGas += txGasLimit
-		}
-		ts.totalTxBytes += txSize
-		ts.selectedTxs = append(ts.selectedTxs, txBz)
+	if txSize+ts.totalTxBytes > maxTxBytes {
+		return true // reached capacity
 	}
 
-	// check if we've reached capacity; if so, we cannot select any more transactions
-	return ts.totalTxBytes >= maxTxBytes || (maxBlockGas > 0 && ts.totalTxGas >= maxBlockGas)
+	if maxBlockGas > 0 && txGasLimit+ts.totalTxGas > maxBlockGas {
+		return true // reached capacity
+	}
+
+	if !ts.begun {
+		ts.begun = true
+		ts.ctx = ts.branch(sdk.UnwrapSDKContext(goCtx))
+	}
+	if ts.ctx.IsZero() {
+		return true // init failed, cannot execute any txs
+	}
+
+	if !ts.verifyTx(memTx, txBz) {
+		return false
+	}
+
+	if maxBlockGas > 0 {
+		ts.totalTxGas += txGasLimit
+	}
+	ts.totalTxBytes += txSize
+	ts.selectedTxs = append(ts.selectedTxs, txBz)
+	return false
 }
 
-// execPolicy is how FinalizeBlock runs a tx, less what it does to the mempool.
+// execPolicy is similar to how FinalizeBlock runs a tx, without changing mempool.
 var execPolicy = baseapp.ExecModePolicy{
 	SkipStatelessChecks: true, // the sdk's verification has just run them
 	ExecuteMsgs:         true,
@@ -95,27 +110,18 @@ var execPolicy = baseapp.ExecModePolicy{
 	CommitMsgs:          true,
 }
 
-// pays executes tx on top of the txs selected so far and reports whether its
-// ante handler passed, which is when it pays in the block.
-func (ts *execTxSelector) pays(ctx sdk.Context, tx sdk.Tx, txBz []byte) bool {
-	if !ts.begun {
-		ts.begun = true
-		ts.ctx = ts.branch(ctx)
-	}
-	if ts.ctx.IsZero() {
-		return true
-	}
+// verifyTx executes tx on top of the txs selected so far and reports whether its
+// ante handler passed, which is when it verifyTx in the block.
+func (ts *execTxSelector) verifyTx(tx sdk.Tx, txBz []byte) bool {
 	ts.executed++
 
 	// The sdk has just verified the signatures; the sequences are still
 	// checked.
-	txCtx := ts.ctx.
-		WithTxBytes(txBz).
-		WithGasMeter(storetypes.NewInfiniteGasMeter()).
-		WithIsSigverifyTx(false)
+	txCtx := ts.ctx.WithTxBytes(txBz)
+
 	// The ante events are nil until the ante handler has passed.
-	_, _, anteEvents, err := ts.app.RunTxWithContext(txCtx, execPolicy, false, tx)
-	if err != nil && anteEvents == nil {
+	_, _, _, err := ts.app.RunTxWithContext(txCtx, execPolicy, false, tx)
+	if err != nil {
 		ts.dropped++
 		ts.logger.Debug("left out tx that would not pay its fee", "err", err)
 		return false
@@ -141,7 +147,9 @@ func (ts *execTxSelector) branch(ctx sdk.Context) sdk.Context {
 	// verification, which would be applied twice.
 	branch := ctx.
 		WithMultiStore(ts.app.CommitMultiStore().CacheMultiStore()).
-		WithBlockGasMeter(storetypes.NewGasMeter(ctx.BlockGasMeter().Limit()))
+		WithBlockGasMeter(storetypes.NewGasMeter(ctx.BlockGasMeter().Limit())).
+		WithGasMeter(storetypes.NewInfiniteGasMeter()).
+		WithIsSigverifyTx(false)
 	err := try(func() error {
 		_, err := ts.app.BeginBlocker(branch.WithEventManager(sdk.NewEventManager()))
 		return err
