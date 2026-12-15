@@ -124,8 +124,9 @@ func (ts *execTxSelector) verifyTx(tx sdk.Tx, txBz []byte) bool {
 	txCtx := ts.ctx.WithTxBytes(txBz)
 
 	// The ante events are nil until the ante handler has passed.
-	_, _, _, err := ts.app.RunTxWithContext(txCtx, execPolicy, false, tx)
-	if err != nil {
+	_, result, _, err := ts.app.RunTxWithContext(txCtx, execPolicy, false, tx)
+	// ignore errors that's not caused by message handler
+	if result == nil && err != nil {
 		ts.dropped++
 		ts.logger.Debug("left out tx that would not pay its fee", "err", err)
 		return false
