@@ -6,7 +6,7 @@ replace (
 	// use cosmos fork of keyring
 	github.com/99designs/keyring => github.com/cosmos/keyring v1.2.0
 
-	github.com/cosmos/evm => github.com/MANTRA-Chain/evm v0.6.6-v8-mantra-1.0.20261214011100-4f4c9affb29f
+	github.com/cosmos/evm => github.com/MANTRA-Chain/evm v0.6.6-v8-mantra-1.0.20261215051144-a0ef6633252f
 
 	github.com/cosmos/interchain-security/v7 => github.com/cosmos/interchain-security/v7 v7.0.0-20250408210344-06e0dc6bf6d6
 
@@ -29,11 +29,11 @@ replace (
 )
 
 replace (
-	cosmossdk.io/api => github.com/MANTRA-Chain/cosmos-sdk/api v0.0.0-20260402055312-eca3f45af560
+	cosmossdk.io/api => github.com/MANTRA-Chain/cosmos-sdk/api v0.0.0-20261215074959-998f301f3576
 	// Direct cosmos-sdk branch link: https://github.com/MANTRA-Chain/cosmos-sdk/tree/mantra/v0.53.9, current branch: mantra/v0.53.9
 	// Direct commit link: https://github.com/MANTRA-Chain/cosmos-sdk/tree/ca8fe87b01da02eba39fbdbe5a86682546f34b97
 	// Direct tag link: https://github.com/MANTRA-Chain/cosmos-sdk/tree/v0.53.9-v8-mantra-1
-	github.com/cosmos/cosmos-sdk => github.com/MANTRA-Chain/cosmos-sdk v0.53.9-v8-mantra-1.0.20261215025638-b0ff3537be7d
+	github.com/cosmos/cosmos-sdk => github.com/MANTRA-Chain/cosmos-sdk v0.53.9-v8-mantra-1.0.20261215074959-998f301f3576
 )
 
 require (
