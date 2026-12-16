@@ -13,10 +13,8 @@ import (
 	banktypes "github.com/cosmos/cosmos-sdk/x/bank/types"
 	"github.com/cosmos/cosmos-sdk/x/genutil"
 	genutiltypes "github.com/cosmos/cosmos-sdk/x/genutil/types"
-	govmigrv3 "github.com/cosmos/cosmos-sdk/x/gov/migrations/v3"
-	govmigrv4 "github.com/cosmos/cosmos-sdk/x/gov/migrations/v4"
 	govtypes "github.com/cosmos/cosmos-sdk/x/gov/types"
-	govlegacytypes "github.com/cosmos/cosmos-sdk/x/gov/types/v1beta1"
+	govv1 "github.com/cosmos/cosmos-sdk/x/gov/types/v1"
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 	feemarkettypes "github.com/cosmos/evm/x/feemarket/types"
 )
@@ -94,6 +92,8 @@ func modifyGenesis(path, moniker, amountStr string, addrAll []sdk.AccAddress, ba
 
 	stakingGenState := stakingtypes.GetGenesisStateFromAppState(cdc, appState)
 	stakingGenState.Params.BondDenom = denom
+	// sdk v0.55 requires the key rotation fee in the bond denom
+	stakingGenState.Params.KeyRotationFee.Denom = denom
 	stakingGenStateBz, err := cdc.MarshalJSON(stakingGenState)
 	if err != nil {
 		return fmt.Errorf("failed to marshal staking genesis state: %s", err)
@@ -108,26 +108,17 @@ func modifyGenesis(path, moniker, amountStr string, addrAll []sdk.AccAddress, ba
 	maxDepositPeriod := 10 * time.Minute
 	expeditedVoting := 13 * time.Second
 
-	govStateLegacy := govlegacytypes.NewGenesisState(1,
-		govlegacytypes.NewDepositParams(sdk.NewCoins(sdk.NewCoin(denom, amnt)), maxDepositPeriod),
-		govlegacytypes.NewVotingParams(votingPeriod),
-		govlegacytypes.NewTallyParams(quorum, threshold, govlegacytypes.DefaultVetoThreshold),
-	)
+	govState := govv1.DefaultGenesisState()
+	voting := votingPeriod
+	govState.Params.MinDeposit = sdk.NewCoins(sdk.NewCoin(denom, amnt))
+	govState.Params.MaxDepositPeriod = &maxDepositPeriod
+	govState.Params.VotingPeriod = &voting
+	govState.Params.Quorum = quorum.String()
+	govState.Params.Threshold = threshold.String()
+	govState.Params.ExpeditedVotingPeriod = &expeditedVoting
+	govState.Params.ExpeditedMinDeposit = sdk.NewCoins(sdk.NewCoin(denom, amnt)) // same as normal for testing
 
-	govStateV3, err := govmigrv3.MigrateJSON(govStateLegacy)
-	if err != nil {
-		return fmt.Errorf("failed to migrate v1beta1 gov genesis state to v3: %w", err)
-	}
-
-	govStateV4, err := govmigrv4.MigrateJSON(govStateV3)
-	if err != nil {
-		return fmt.Errorf("failed to migrate v1beta1 gov genesis state to v4: %w", err)
-	}
-
-	govStateV4.Params.ExpeditedVotingPeriod = &expeditedVoting
-	govStateV4.Params.ExpeditedMinDeposit = sdk.NewCoins(sdk.NewCoin(denom, amnt)) // same as normal for testing
-
-	govGenStateBz, err := cdc.MarshalJSON(govStateV4)
+	govGenStateBz, err := cdc.MarshalJSON(govState)
 	if err != nil {
 		return fmt.Errorf("failed to marshal gov genesis state: %w", err)
 	}

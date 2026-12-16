@@ -65,7 +65,7 @@ func (ts *execTxSelector) Clear() {
 	*ts = execTxSelector{app: ts.app, logger: ts.logger}
 }
 
-func (ts *execTxSelector) SelectTxForProposal(goCtx context.Context, maxTxBytes, maxBlockGas uint64, memTx sdk.Tx, txBz []byte) bool {
+func (ts *execTxSelector) SelectTxForProposal(goCtx context.Context, maxTxBytes, maxBlockGas uint64, memTx sdk.Tx, txBz []byte, gasWanted uint64) bool {
 	txSize := uint64(cmttypes.ComputeProtoSizeForTxs([]cmttypes.Tx{txBz}))
 
 	// only execute and add the transaction if we have enough capacity
@@ -75,11 +75,16 @@ func (ts *execTxSelector) SelectTxForProposal(goCtx context.Context, maxTxBytes,
 
 	var txGasLimit uint64
 	if maxBlockGas > 0 {
-		gasTx, ok := memTx.(baseapp.GasTx)
-		if !ok {
-			return false
+		// count gas as the sdk's ProcessProposal does: the ante-reported
+		// gasWanted, else the declared gas limit
+		txGasLimit = gasWanted
+		if txGasLimit == 0 {
+			gasTx, ok := memTx.(baseapp.GasTx)
+			if !ok {
+				return false
+			}
+			txGasLimit = gasTx.GetGas()
 		}
-		txGasLimit = gasTx.GetGas()
 
 		if txGasLimit+ts.totalTxGas > maxBlockGas {
 			return ts.totalTxGas >= maxBlockGas // skip this tx unless capacity is exhausted

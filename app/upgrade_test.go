@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	v8_11_0 "github.com/MANTRA-Chain/mantrachain/v8/app/upgrades/v8_11_0"
+	providertypes "github.com/MANTRA-Chain/mantrachain/v8/x/legacy/provider/types"
 	cmtproto "github.com/cometbft/cometbft/proto/tendermint/types"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
@@ -11,16 +12,17 @@ import (
 	distrtypes "github.com/cosmos/cosmos-sdk/x/distribution/types"
 	minttypes "github.com/cosmos/cosmos-sdk/x/mint/types"
 	upgradetypes "github.com/cosmos/cosmos-sdk/x/upgrade/types"
-	providertypes "github.com/cosmos/interchain-security/v7/x/ccv/provider/types"
+	host "github.com/cosmos/ibc-go/v11/modules/core/24-host"
+	ibcexported "github.com/cosmos/ibc-go/v11/modules/core/exported"
 	"github.com/stretchr/testify/require"
 
 	tokenfactorykeeper "github.com/MANTRA-Chain/mantrachain/v8/x/tokenfactory/keeper"
 	tokenfactorytypes "github.com/MANTRA-Chain/mantrachain/v8/x/tokenfactory/types"
 )
 
-// TestProviderRemoval checks what the app keeps of the removed interchain
-// security provider, and what the v8.11.0 upgrade cleans up.
-func TestProviderRemoval(t *testing.T) {
+// TestUpgrade checks what the app keeps of the removed interchain security
+// provider, and what the v8.11.0 upgrade does.
+func TestUpgrade(t *testing.T) {
 	app := SetupWithEmptyStore(t)
 	ctx := app.NewNextBlockContext(cmtproto.Header{Height: 1})
 
@@ -35,7 +37,10 @@ func TestProviderRemoval(t *testing.T) {
 	// pool, and anyone could add a denom whose before-send hook fails
 	versions := app.ModuleManager.GetVersionMap()
 	versions[providertypes.ModuleName] = 1
+	versions[v8_11_0.ParamsModuleName] = 1
 	require.NoError(t, app.UpgradeKeeper.SetModuleVersionMap(ctx, versions))
+	// the lfdt-ibc v11.2.1 candidates moved this key; v11.3.0 reads it in place
+	ctx.KVStore(app.GetKey(ibcexported.StoreKey)).Set(host.NextSequenceSendKey("transfer", "channel-0"), sdk.Uint64ToBigEndian(7))
 	require.NoError(t, app.BankKeeper.SetParams(ctx, banktypes.DefaultParams()))
 	require.NoError(t, app.DistrKeeper.FeePool.Set(ctx, distrtypes.InitialFeePool()))
 	rewards := sdk.NewCoins(sdk.NewInt64Coin(FeeDenom, 1000))
@@ -48,10 +53,15 @@ func TestProviderRemoval(t *testing.T) {
 	versions, err = app.UpgradeKeeper.GetModuleVersionMap(ctx)
 	require.NoError(t, err)
 	require.NotContains(t, versions, providertypes.ModuleName)
+	require.NotContains(t, versions, v8_11_0.ParamsModuleName)
 	require.Equal(t, sdk.NewCoins(hooked), app.BankKeeper.GetAllBalances(ctx, pool))
 	feePool, err := app.DistrKeeper.FeePool.Get(ctx)
 	require.NoError(t, err)
 	require.Equal(t, sdk.NewDecCoinsFromCoins(rewards...), feePool.CommunityPool)
+
+	seq, found := app.IBCKeeper.ChannelKeeper.GetNextSequenceSend(ctx, "transfer", "channel-0")
+	require.True(t, found)
+	require.Equal(t, uint64(7), seq)
 }
 
 // sendHookedDenom sends `to` a tokenfactory coin whose before-send hook is not
