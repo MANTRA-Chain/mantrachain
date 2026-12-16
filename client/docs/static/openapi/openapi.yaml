@@ -8710,7 +8710,7 @@ paths:
             type: string
       tags:
         - Query
-  "/cosmos/auth/v1beta1/address_by_id/{id}":
+  "/cosmos/auth/v1beta1/address_by_id/{account_id}":
     get:
       summary: AccountAddressByID returns account address based on account number.
       operationId: AccountAddressByID
@@ -8902,25 +8902,26 @@ paths:
                               "value": "1.212s"
                             }
       parameters:
-        - name: id
-          description: |-
-            Deprecated, use account_id instead
-
-            id is the account number of the address to be queried. This field
-            should have been an uint64 (like all account numbers), and will be
-            updated to uint64 in a future version of the auth query.
+        - name: account_id
+          description: account_id is the account number of the address to be queried.
           in: path
           required: true
           schema:
             type: string
-            format: int64
-        - name: account_id
-          description: account_id is the account number of the address to be queried.
+            format: uint64
+        - name: id
+          description: >-
+            Deprecated, use account_id instead. id is the account number of the
+            address to be queried. This field
+
+            should have been an uint64 (like all account numbers), and will be
+
+            updated to uint64 in a future version of the auth query.
           in: query
           required: false
           schema:
             type: string
-            format: uint64
+            format: int64
       tags:
         - Query
   /cosmos/auth/v1beta1/bech32:
@@ -10253,6 +10254,9 @@ paths:
                         type: string
                         format: uint64
                       sig_verify_cost_secp256k1:
+                        type: string
+                        format: uint64
+                      sig_verify_cost_mldsa65:
                         type: string
                         format: uint64
                 description: QueryParamsResponse is the response type for the Query/Params RPC
@@ -18855,7 +18859,6 @@ paths:
   /cosmos/distribution/v1beta1/community_pool:
     get:
       summary: CommunityPool queries the community pool coins.
-      description: "WARNING: This query will fail if an external community pool is used."
       operationId: CommunityPool
       responses:
         "200":
@@ -24399,131 +24402,6 @@ paths:
                           format: byte
       tags:
         - Query
-  /cosmos/params/v1beta1/params:
-    get:
-      summary: |-
-        Params queries a specific parameter of a module, given its subspace and
-        key.
-      operationId: Params
-      responses:
-        "200":
-          description: A successful response.
-          content:
-            "*/*":
-              schema:
-                type: object
-                properties:
-                  param:
-                    description: param defines the queried parameter.
-                    type: object
-                    properties:
-                      subspace:
-                        type: string
-                      key:
-                        type: string
-                      value:
-                        type: string
-                description: QueryParamsResponse is response type for the Query/Params RPC
-                  method.
-        default:
-          description: An unexpected error response.
-          content:
-            "*/*":
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                  code:
-                    type: integer
-                    format: int32
-                  message:
-                    type: string
-                  details:
-                    type: array
-                    items:
-                      type: object
-                      properties:
-                        type_url:
-                          type: string
-                        value:
-                          type: string
-                          format: byte
-      parameters:
-        - name: subspace
-          description: subspace defines the module to query the parameter for.
-          in: query
-          required: false
-          schema:
-            type: string
-        - name: key
-          description: key defines the key of the parameter in the subspace.
-          in: query
-          required: false
-          schema:
-            type: string
-      tags:
-        - Query
-  /cosmos/params/v1beta1/subspaces:
-    get:
-      summary: Subspaces queries for all registered subspaces and all keys for a
-        subspace.
-      operationId: Subspaces
-      responses:
-        "200":
-          description: A successful response.
-          content:
-            "*/*":
-              schema:
-                type: object
-                properties:
-                  subspaces:
-                    type: array
-                    items:
-                      type: object
-                      properties:
-                        subspace:
-                          type: string
-                        keys:
-                          type: array
-                          items:
-                            type: string
-                      description: >-
-                        Subspace defines a parameter subspace name and all the
-                        keys that exist for
-
-                        the subspace.
-                description: >-
-                  QuerySubspacesResponse defines the response types for querying
-                  for all
-
-                  registered subspaces and all keys for a subspace.
-        default:
-          description: An unexpected error response.
-          content:
-            "*/*":
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                  code:
-                    type: integer
-                    format: int32
-                  message:
-                    type: string
-                  details:
-                    type: array
-                    items:
-                      type: object
-                      properties:
-                        type_url:
-                          type: string
-                        value:
-                          type: string
-                          format: byte
-      tags:
-        - Query
   /cosmos/slashing/v1beta1/params:
     get:
       summary: Params queries the parameters of slashing module
@@ -27550,6 +27428,21 @@ paths:
                         type: string
                         title: min_commission_rate is the chain-wide minimum commission rate that a
                           validator can charge their delegators
+                      key_rotation_fee:
+                        type: object
+                        properties:
+                          denom:
+                            type: string
+                          amount:
+                            type: string
+                        description: >-
+                          Coin defines a token with a denomination and an
+                          amount.
+
+
+                          NOTE: The amount field is an Int which implements the custom method
+
+                          signatures required by gogoproto.
                 description: QueryParamsResponse is response type for the Query/Params RPC
                   method.
         default:
@@ -48258,6 +48151,9 @@ components:
         sig_verify_cost_secp256k1:
           type: string
           format: uint64
+        sig_verify_cost_mldsa65:
+          type: string
+          format: uint64
       description: Params defines the parameters for the auth module.
     cosmos.auth.v1beta1.QueryAccountAddressByIDResponse:
       type: object
@@ -49141,6 +49037,9 @@ components:
               type: string
               format: uint64
             sig_verify_cost_secp256k1:
+              type: string
+              format: uint64
+            sig_verify_cost_mldsa65:
               type: string
               format: uint64
       description: QueryParamsResponse is the response type for the Query/Params RPC method.
@@ -60658,68 +60557,6 @@ components:
 
                 A value of "0" indicates an unlimited (infinite) maximum supply.
       description: QueryParamsResponse is the response type for the Query/Params RPC method.
-    cosmos.params.v1beta1.ParamChange:
-      type: object
-      properties:
-        subspace:
-          type: string
-        key:
-          type: string
-        value:
-          type: string
-      description: |-
-        ParamChange defines an individual parameter change, for use in
-        ParameterChangeProposal.
-    cosmos.params.v1beta1.QueryParamsResponse:
-      type: object
-      properties:
-        param:
-          description: param defines the queried parameter.
-          type: object
-          properties:
-            subspace:
-              type: string
-            key:
-              type: string
-            value:
-              type: string
-      description: QueryParamsResponse is response type for the Query/Params RPC method.
-    cosmos.params.v1beta1.QuerySubspacesResponse:
-      type: object
-      properties:
-        subspaces:
-          type: array
-          items:
-            type: object
-            properties:
-              subspace:
-                type: string
-              keys:
-                type: array
-                items:
-                  type: string
-            description: >-
-              Subspace defines a parameter subspace name and all the keys that
-              exist for
-
-              the subspace.
-      description: |-
-        QuerySubspacesResponse defines the response types for querying for all
-        registered subspaces and all keys for a subspace.
-    cosmos.params.v1beta1.Subspace:
-      type: object
-      properties:
-        subspace:
-          type: string
-        keys:
-          type: array
-          items:
-            type: string
-      description: >-
-        Subspace defines a parameter subspace name and all the keys that exist
-        for
-
-        the subspace.
     cosmos.slashing.v1beta1.Params:
       type: object
       properties:
@@ -61464,6 +61301,18 @@ components:
           type: string
           title: min_commission_rate is the chain-wide minimum commission rate that a
             validator can charge their delegators
+        key_rotation_fee:
+          type: object
+          properties:
+            denom:
+              type: string
+            amount:
+              type: string
+          description: |-
+            Coin defines a token with a denomination and an amount.
+
+            NOTE: The amount field is an Int which implements the custom method
+            signatures required by gogoproto.
       description: Params defines the parameters for the x/staking module.
     cosmos.staking.v1beta1.Pool:
       type: object
@@ -62636,6 +62485,20 @@ components:
               type: string
               title: min_commission_rate is the chain-wide minimum commission rate that a
                 validator can charge their delegators
+            key_rotation_fee:
+              type: object
+              properties:
+                denom:
+                  type: string
+                amount:
+                  type: string
+              description: >-
+                Coin defines a token with a denomination and an amount.
+
+
+                NOTE: The amount field is an Int which implements the custom method
+
+                signatures required by gogoproto.
       description: QueryParamsResponse is response type for the Query/Params RPC method.
     cosmos.staking.v1beta1.QueryPoolResponse:
       type: object
@@ -64745,7 +64608,6 @@ components:
       enum:
         - SIGN_MODE_UNSPECIFIED
         - SIGN_MODE_DIRECT
-        - SIGN_MODE_TEXTUAL
         - SIGN_MODE_DIRECT_AUX
         - SIGN_MODE_LEGACY_AMINO_JSON
         - SIGN_MODE_EIP_191
@@ -64770,13 +64632,6 @@ components:
         rejected.
          - SIGN_MODE_DIRECT: SIGN_MODE_DIRECT specifies a signing mode which uses SignDoc and is
         verified with raw bytes from Tx.
-         - SIGN_MODE_TEXTUAL: SIGN_MODE_TEXTUAL is a future signing mode that will verify some
-        human-readable textual representation on top of the binary representation
-
-        from SIGN_MODE_DIRECT.
-
-
-        Since: cosmos-sdk 0.50
          - SIGN_MODE_DIRECT_AUX: SIGN_MODE_DIRECT_AUX specifies a signing mode which uses
         SignDocDirectAux. As opposed to SIGN_MODE_DIRECT, this sign mode does not
 
@@ -66557,7 +66412,6 @@ components:
               enum:
                 - SIGN_MODE_UNSPECIFIED
                 - SIGN_MODE_DIRECT
-                - SIGN_MODE_TEXTUAL
                 - SIGN_MODE_DIRECT_AUX
                 - SIGN_MODE_LEGACY_AMINO_JSON
                 - SIGN_MODE_EIP_191
@@ -66583,13 +66437,6 @@ components:
                 rejected.
                  - SIGN_MODE_DIRECT: SIGN_MODE_DIRECT specifies a signing mode which uses SignDoc and is
                 verified with raw bytes from Tx.
-                 - SIGN_MODE_TEXTUAL: SIGN_MODE_TEXTUAL is a future signing mode that will verify some
-                human-readable textual representation on top of the binary representation
-
-                from SIGN_MODE_DIRECT.
-
-
-                Since: cosmos-sdk 0.50
                  - SIGN_MODE_DIRECT_AUX: SIGN_MODE_DIRECT_AUX specifies a signing mode which uses
                 SignDocDirectAux. As opposed to SIGN_MODE_DIRECT, this sign mode does not
 
@@ -66657,7 +66504,6 @@ components:
           enum:
             - SIGN_MODE_UNSPECIFIED
             - SIGN_MODE_DIRECT
-            - SIGN_MODE_TEXTUAL
             - SIGN_MODE_DIRECT_AUX
             - SIGN_MODE_LEGACY_AMINO_JSON
             - SIGN_MODE_EIP_191
@@ -66682,13 +66528,6 @@ components:
             rejected.
              - SIGN_MODE_DIRECT: SIGN_MODE_DIRECT specifies a signing mode which uses SignDoc and is
             verified with raw bytes from Tx.
-             - SIGN_MODE_TEXTUAL: SIGN_MODE_TEXTUAL is a future signing mode that will verify some
-            human-readable textual representation on top of the binary representation
-
-            from SIGN_MODE_DIRECT.
-
-
-            Since: cosmos-sdk 0.50
              - SIGN_MODE_DIRECT_AUX: SIGN_MODE_DIRECT_AUX specifies a signing mode which uses
             SignDocDirectAux. As opposed to SIGN_MODE_DIRECT, this sign mode does not
 
