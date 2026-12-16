@@ -6,10 +6,10 @@ import (
 
 	cmttypes "github.com/cometbft/cometbft/types"
 
-	"cosmossdk.io/log"
-	storetypes "cosmossdk.io/store/types"
+	"cosmossdk.io/log/v2"
 
 	"github.com/cosmos/cosmos-sdk/baseapp"
+	storetypes "github.com/cosmos/cosmos-sdk/store/v2/types"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 )
 
@@ -151,11 +151,17 @@ func (ts *execTxSelector) branch(ctx sdk.Context) sdk.Context {
 		return sdk.Context{}
 	}
 
+	// A fresh block gas meter, unless it is off as in FinalizeBlock: the sdk
+	// turns it off by default, its no-op meter has no limit.
+	blockGas := ctx.BlockGasMeter()
+	if limit := blockGas.Limit(); limit > 0 {
+		blockGas = storetypes.NewGasMeter(limit)
+	}
 	// Not the store in ctx: it holds the ante effects of the sdk's
 	// verification, which would be applied twice.
 	branch := ctx.
 		WithMultiStore(ts.app.CommitMultiStore().CacheMultiStore()).
-		WithBlockGasMeter(storetypes.NewGasMeter(ctx.BlockGasMeter().Limit())).
+		WithBlockGasMeter(blockGas).
 		WithGasMeter(storetypes.NewInfiniteGasMeter()).
 		WithIsSigverifyTx(false)
 	err := try(func() error {

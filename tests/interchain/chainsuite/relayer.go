@@ -5,9 +5,9 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/strangelove-ventures/interchaintest/v8"
-	"github.com/strangelove-ventures/interchaintest/v8/ibc"
-	"github.com/strangelove-ventures/interchaintest/v8/relayer"
+	"github.com/cosmos/interchaintest/v11"
+	"github.com/cosmos/interchaintest/v11/ibc"
+	"github.com/cosmos/interchaintest/v11/relayer"
 	"github.com/tidwall/gjson"
 )
 
@@ -83,20 +83,4 @@ func (r *Relayer) GetChannelWithPort(ctx context.Context, chain, counterparty *C
 		}
 	}
 	return nil, fmt.Errorf("no channel found for port %s", portID)
-}
-
-func (r *Relayer) ClearCCVChannel(ctx context.Context, provider, consumer *Chain) error {
-	var channel *ibc.ChannelOutput
-	channel, err := r.GetChannelWithPort(ctx, consumer, provider, "consumer")
-	if err != nil {
-		return err
-	}
-	rs := r.Exec(ctx, GetRelayerExecReporter(ctx), []string{
-		"hermes", "clear", "packets", "--port", "consumer", "--channel", channel.ChannelID,
-		"--chain", consumer.Config().ChainID,
-	}, nil)
-	if rs.Err != nil {
-		return fmt.Errorf("error clearing packets: %w", rs.Err)
-	}
-	return nil
 }

@@ -19,6 +19,8 @@ func initCometBFTConfig() *cmtcfg.Config {
 	cfg.P2P.MaxNumInboundPeers = 100
 	cfg.P2P.MaxNumOutboundPeers = 40
 	cfg.Consensus.TimeoutCommit = 2 * time.Second
+	// the EVM mempool is on by default and needs CometBFT's app-side mempool
+	cfg.Mempool.Type = cmtcfg.MempoolTypeApp
 
 	return cfg
 }
@@ -39,6 +41,9 @@ func initAppConfig() (string, interface{}) {
 	// Optionally allow the chain developer to overwrite the SDK's default
 	// server config.
 	srvCfg := serverconfig.DefaultConfig()
+	// the sdk default of -1 would leave the EVM mempool's Cosmos pool at the
+	// app's default size without app.toml showing it
+	srvCfg.Mempool.MaxTxs = app.DefaultCosmosPoolMaxTxs
 
 	evmConfig := cosmosevmserverconfig.DefaultEVMConfig()
 	evmConfig.EVMChainID = app.MANTRAChainID

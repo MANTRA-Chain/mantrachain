@@ -9,7 +9,6 @@ import (
 	"strings"
 
 	"cosmossdk.io/math"
-	evidencetypes "cosmossdk.io/x/evidence/types"
 	wasmTypes "github.com/CosmWasm/wasmd/x/wasm/types"
 	sanctiontypes "github.com/MANTRA-Chain/mantrachain/v8/x/sanction/types"
 	tokenfactorytypes "github.com/MANTRA-Chain/mantrachain/v8/x/tokenfactory/types"
@@ -18,46 +17,13 @@ import (
 	authvesting "github.com/cosmos/cosmos-sdk/x/auth/vesting/types"
 	banktypes "github.com/cosmos/cosmos-sdk/x/bank/types"
 	disttypes "github.com/cosmos/cosmos-sdk/x/distribution/types"
+	evidencetypes "github.com/cosmos/cosmos-sdk/x/evidence/types"
 	govtypesv1 "github.com/cosmos/cosmos-sdk/x/gov/types/v1"
 	govtypesv1beta1 "github.com/cosmos/cosmos-sdk/x/gov/types/v1beta1"
 	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
-	ratelimittypes "github.com/cosmos/ibc-apps/modules/rate-limiting/v10/types"
-	transfertypes "github.com/cosmos/ibc-go/v10/modules/apps/transfer/types"
+	ratelimittypes "github.com/cosmos/ibc-go/v11/modules/apps/rate-limiting/types"
+	transfertypes "github.com/cosmos/ibc-go/v11/modules/apps/transfer/types"
 )
-
-func queryTx(endpoint, txHash string) error {
-	resp, err := http.Get(fmt.Sprintf("%s/cosmos/tx/v1beta1/txs/%s", endpoint, txHash))
-	if err != nil {
-		return fmt.Errorf("failed to execute HTTP request: %w", err)
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("tx query returned non-200 status: %d", resp.StatusCode)
-	}
-
-	var result map[string]interface{}
-
-	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
-		return fmt.Errorf("failed to read response body: %w", err)
-	}
-
-	txResp, ok := result["tx_response"].(map[string]interface{})
-	if !ok {
-		return fmt.Errorf("tx_response field is not a map")
-	}
-
-	code, ok := txResp["code"].(float64)
-	if !ok {
-		return fmt.Errorf("code field is not a number")
-	}
-
-	if code != 0 {
-		return fmt.Errorf("tx %s failed with status code %v", txHash, code)
-	}
-
-	return nil
-}
 
 func queryTxEvents(endpoint, txHash string) (map[string][]string, error) {
 	resp, err := http.Get(fmt.Sprintf("%s/cosmos/tx/v1beta1/txs/%s", endpoint, txHash))
@@ -387,7 +353,7 @@ func queryAllEvidence(endpoint string) (evidencetypes.QueryAllEvidenceResponse, 
 func queryAllRateLimits(endpoint string) ([]ratelimittypes.RateLimit, error) {
 	var res ratelimittypes.QueryAllRateLimitsResponse
 
-	body, err := httpGet(fmt.Sprintf("%s/Stride-Labs/ibc-rate-limiting/ratelimit/ratelimits", endpoint))
+	body, err := httpGet(fmt.Sprintf("%s/ibc/apps/rate-limiting/v1/ratelimits", endpoint))
 	if err != nil {
 		return []ratelimittypes.RateLimit{}, fmt.Errorf("failed to execute HTTP request: %w", err)
 	}
@@ -402,7 +368,7 @@ func queryAllRateLimits(endpoint string) ([]ratelimittypes.RateLimit, error) {
 func queryRateLimit(endpoint, channelID, denom string) (ratelimittypes.QueryRateLimitResponse, error) {
 	var res ratelimittypes.QueryRateLimitResponse
 
-	body, err := httpGet(fmt.Sprintf("%s/Stride-Labs/ibc-rate-limiting/ratelimit/ratelimit/%s/by_denom?denom=%s", endpoint, channelID, denom))
+	body, err := httpGet(fmt.Sprintf("%s/ibc/apps/rate-limiting/v1/ratelimit/ratelimit/%s/by_denom?denom=%s", endpoint, channelID, denom))
 	if err != nil {
 		return ratelimittypes.QueryRateLimitResponse{}, fmt.Errorf("failed to execute HTTP request: %w", err)
 	}
@@ -414,9 +380,9 @@ func queryRateLimit(endpoint, channelID, denom string) (ratelimittypes.QueryRate
 }
 
 func queryRateLimitsByChainID(endpoint, channelID string) ([]ratelimittypes.RateLimit, error) {
-	var res ratelimittypes.QueryRateLimitsByChainIdResponse
+	var res ratelimittypes.QueryRateLimitsByChainIDResponse
 
-	body, err := httpGet(fmt.Sprintf("%s/Stride-Labs/ibc-rate-limiting/ratelimit/ratelimits/%s", endpoint, channelID))
+	body, err := httpGet(fmt.Sprintf("%s/ibc/apps/rate-limiting/v1/ratelimit/ratelimits/%s", endpoint, channelID))
 	if err != nil {
 		return []ratelimittypes.RateLimit{}, fmt.Errorf("failed to execute HTTP request: %w", err)
 	}
@@ -567,18 +533,3 @@ func queryWasmContractSmart(endpoint, contractAddr, message string) (wasmTypes.Q
 
 	return contractResp, nil
 }
-
-// TODO: Uncomment this function when CCV module is added
-// func queryBlocksPerEpoch(endpoint string) (int64, error) {
-// 	body, err := httpGet(fmt.Sprintf("%s/interchain_security/ccv/provider/params", endpoint))
-// 	if err != nil {
-// 		return 0, fmt.Errorf("failed to execute HTTP request: %w", err)
-// 	}
-
-// 	var response providertypes.QueryParamsResponse
-// 	if err = cdc.UnmarshalJSON(body, &response); err != nil {
-// 		return 0, err
-// 	}
-
-// 	return response.Params.BlocksPerEpoch, nil
-// }
