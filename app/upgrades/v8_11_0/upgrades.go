@@ -17,7 +17,7 @@ import (
 // v0.55 and ibc-go v11: x/auth 5 to 7 (pseudorandom account numbers, then the
 // ML-DSA-65 signature cost), x/staking 5 to 6 (key rotation fee), x/feegrant
 // 2 to 3 (expiry queue values) and ratelimit 1 to 2 (ibc-go's module replaces
-// ibc-apps').
+// ibc-apps'), then sets the key rotation fee to KeyRotationFee.
 //
 // It also removes x/params and the interchain security provider: the store loader deletes their stores, and the handler
 // their entries in the x/upgrade module version map, which RunMigrations
@@ -52,6 +52,15 @@ func CreateUpgradeHandler(
 
 		vm, err := mm.RunMigrations(ctx, configurator, vm)
 		if err != nil {
+			return vm, err
+		}
+
+		staking, err := keepers.StakingKeeper.GetParams(ctx)
+		if err != nil {
+			return vm, err
+		}
+		staking.KeyRotationFee = sdk.NewCoin(staking.BondDenom, KeyRotationFee)
+		if err := keepers.StakingKeeper.SetParams(ctx, staking); err != nil {
 			return vm, err
 		}
 

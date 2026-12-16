@@ -3,6 +3,7 @@ package app
 import (
 	"testing"
 
+	sdkmath "cosmossdk.io/math"
 	v8_11_0 "github.com/MANTRA-Chain/mantrachain/v8/app/upgrades/v8_11_0"
 	providertypes "github.com/MANTRA-Chain/mantrachain/v8/x/legacy/provider/types"
 	cmtproto "github.com/cometbft/cometbft/proto/tendermint/types"
@@ -11,6 +12,7 @@ import (
 	banktypes "github.com/cosmos/cosmos-sdk/x/bank/types"
 	distrtypes "github.com/cosmos/cosmos-sdk/x/distribution/types"
 	minttypes "github.com/cosmos/cosmos-sdk/x/mint/types"
+	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 	upgradetypes "github.com/cosmos/cosmos-sdk/x/upgrade/types"
 	host "github.com/cosmos/ibc-go/v11/modules/core/24-host"
 	ibcexported "github.com/cosmos/ibc-go/v11/modules/core/exported"
@@ -39,6 +41,11 @@ func TestUpgrade(t *testing.T) {
 	versions[providertypes.ModuleName] = 1
 	versions[v8_11_0.ParamsModuleName] = 1
 	require.NoError(t, app.UpgradeKeeper.SetModuleVersionMap(ctx, versions))
+	// as the staking migration leaves them
+	staking := stakingtypes.DefaultParams()
+	staking.BondDenom = FeeDenom
+	staking.KeyRotationFee = sdk.NewCoin(FeeDenom, stakingtypes.DefaultKeyRotationFeeAmount)
+	require.NoError(t, app.StakingKeeper.SetParams(ctx, staking))
 	// the lfdt-ibc v11.2.1 candidates moved this key; v11.3.0 reads it in place
 	ctx.KVStore(app.GetKey(ibcexported.StoreKey)).Set(host.NextSequenceSendKey("transfer", "channel-0"), sdk.Uint64ToBigEndian(7))
 	require.NoError(t, app.BankKeeper.SetParams(ctx, banktypes.DefaultParams()))
@@ -62,6 +69,11 @@ func TestUpgrade(t *testing.T) {
 	seq, found := app.IBCKeeper.ChannelKeeper.GetNextSequenceSend(ctx, "transfer", "channel-0")
 	require.True(t, found)
 	require.Equal(t, uint64(7), seq)
+
+	staking.KeyRotationFee.Amount = sdkmath.NewInt(1_000_000_000_000_000_000) // 1 MANTRA
+	after, err := app.StakingKeeper.GetParams(ctx)
+	require.NoError(t, err)
+	require.Equal(t, staking, after)
 }
 
 // sendHookedDenom sends `to` a tokenfactory coin whose before-send hook is not
