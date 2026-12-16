@@ -15,7 +15,6 @@ import (
 	simtestutil "github.com/cosmos/cosmos-sdk/testutil/sims"
 	"github.com/cosmos/cosmos-sdk/version"
 	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
-	"github.com/cosmos/evm/crypto/hd"
 	"github.com/spf13/cobra"
 )
 
@@ -51,7 +50,7 @@ func NewRootCmd() *cobra.Command {
 		WithBroadcastMode(flags.BroadcastSync).
 		WithHomeDir(app.DefaultNodeHome).
 		WithViper("MANTRA").
-		WithKeyringOptions(hd.EthSecp256k1Option()).
+		WithKeyringOptions(keyringOptions()...).
 		WithLedgerHasProtobuf(true)
 
 	rootCmd := &cobra.Command{
