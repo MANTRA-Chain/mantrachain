@@ -6,13 +6,22 @@
 - feat: replace the v8.10.0-pre.1 upgrade handler with v8.11.0, which runs the module migrations and removes the interchain security provider module.
 - feat: run the EVM mempool by default: set `mempool.type = "app"` in `config.toml` before the upgrade, or the v8.11.0 binary won't start. Its Cosmos pool holds 5000 txs unless `mempool.max-txs` in `app.toml` is positive.
 
+## v8.10.1
+
+*Dec 15, 2026*
+
 ### IMPROVEMENTS
 
-- feat: leave out txs that can't pay their fee when building a proposal, so they can't reserve block gas for free.
+- feat: leave out txs that can't pay their fee when building a proposal, so they can't reserve block gas for free ([#716](https://github.com/MANTRA-Chain/mantrachain/pull/716)).
+- Problem: RunTx branches multistore again to run a tx's messages ([#718](https://github.com/MANTRA-Chain/mantrachain/pull/718)).
 
 ### BUG-FIXES
 
 - Problem: tx queries fail on Connect oracle pseudo-txs without the sdk fork ([#717](https://github.com/MANTRA-Chain/mantrachain/pull/717)).
+
+### DEPENDENCIES
+
+- *(deps)* bump mantra evm to refresh mempool caches every block and skip a second sender recovery.
 
 ## v8.10.0
 

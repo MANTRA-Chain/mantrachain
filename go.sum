@@ -97,8 +97,8 @@ github.com/GoogleCloudPlatform/opentelemetry-operations-go/internal/resourcemapp
 github.com/Knetic/govaluate v3.0.1-0.20171022003610-9aa49832a739+incompatible/go.mod h1:r7JcOSlj0wfOMncg0iLm8Leh48TZaKVeNIfJntJ2wa0=
 github.com/MANTRA-Chain/connect/v2 v2.3.0-mantra-1.4 h1:ATp+qZDOpRFU8FiH+VKId3UZlmEwlyau0c2Z1eunIB4=
 github.com/MANTRA-Chain/connect/v2 v2.3.0-mantra-1.4/go.mod h1:tujhWIP46K4z5l5Swqxyurakq1+sq14RtHfkVHrZSPU=
-github.com/MANTRA-Chain/cosmos-sdk v0.0.0-20261215050402-39e95713e321 h1:6hNAvOJ6NzElcYHMXVoJvCvpe9a1ePN7kKLgJerSk3M=
-github.com/MANTRA-Chain/cosmos-sdk v0.0.0-20261215050402-39e95713e321/go.mod h1:B/vxo8jp7mDsh4hIrgyd/VJaC2Bf1BjAX9PtnTPHP/4=
+github.com/MANTRA-Chain/cosmos-sdk v0.0.0-20261216013006-7465258a24ac h1:F+5+bkXaVZSTUWiPCJLwn6tqR3p+klIjKo7sKCgRiuQ=
+github.com/MANTRA-Chain/cosmos-sdk v0.0.0-20261216013006-7465258a24ac/go.mod h1:B/vxo8jp7mDsh4hIrgyd/VJaC2Bf1BjAX9PtnTPHP/4=
 github.com/MANTRA-Chain/cosmos-sdk/api v0.0.0-20261208074017-49a59ba2a54e h1:Sgu2ih9iq1YIAnw6WFVZ+Pahrn2UW4kYgjgNFPxZpRI=
 github.com/MANTRA-Chain/cosmos-sdk/api v0.0.0-20261208074017-49a59ba2a54e/go.mod h1:dIaFSbi5qspoEPRx7uc9VlHZKH3QIPsYvspJbyCyKww=
 github.com/MANTRA-Chain/evm v0.0.0-20261215050423-cd4b0f34c3fb h1:eBbMchcfsDwiOI0TY6OchpeK1ydjIJxASQbm6FnFDzw=

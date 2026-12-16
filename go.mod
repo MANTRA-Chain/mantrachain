@@ -31,10 +31,10 @@ replace (
 	// mmsqe/cometbft sync_v39: v0.39.4 plus the GHSA-xhmq-g59g-c4cv fix from v0.38.27,
 	// and from v0.40.x the blocksync fixes #5888, #5592 and #5900 and the app-mempool fix #5956
 	github.com/cometbft/cometbft => github.com/mmsqe/cometbft v0.34.21-0.20261208094929-c3c1ae858e76
-	// MANTRA-Chain/cosmos-sdk sync_v54: v0.54.5 plus MANTRA's bank, QueryTxsByEvents and RunTxWithContext patches,
+	// MANTRA-Chain/cosmos-sdk sync_v54: v0.54.5 plus MANTRA's bank and QueryTxsByEvents patches, MANTRA-Chain/cosmos-sdk#358 and #359,
 	// the GHSA-m5cv-cwvp-25hg fix, and from v0.55.x and main #26514, #26587, #26588, #26987
 	// and the pagination overflow fixes
-	github.com/cosmos/cosmos-sdk => github.com/MANTRA-Chain/cosmos-sdk v0.0.0-20261215050402-39e95713e321
+	github.com/cosmos/cosmos-sdk => github.com/MANTRA-Chain/cosmos-sdk v0.0.0-20261216013006-7465258a24ac
 	github.com/cosmos/ibc-go/v11 => github.com/cosmos/ibc-go/v11 v11.2.0
 )
 
