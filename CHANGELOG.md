@@ -6,6 +6,10 @@
 - feat: replace the v8.10.0-pre.1 upgrade handler with v8.11.0, which runs the module migrations, removes the interchain security provider and `x/params` modules, and sets the validator key rotation fee to 1 MANTRA.
 - feat: run the EVM mempool by default: set `mempool.type = "app"` in `config.toml` before the upgrade, or the v8.11.0 binary won't start. Its Cosmos pool holds 5000 txs unless `mempool.max-txs` in `app.toml` is positive.
 
+### API BREAKING
+
+- feat: drop the gov v1beta1, `x/params` and provider queries and `SIGN_MODE_TEXTUAL`, move rate limiting to `/ibc.applications.rate_limiting.v1` messages (`signer` replaces `authority`) and `/ibc/apps/rate-limiting/v1` routes, and rename the `address_by_id` parameter to `account_id`.
+
 ## v8.10.1
 
 *Dec 15, 2026*
