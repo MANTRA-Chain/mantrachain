@@ -99,11 +99,7 @@ func (s *IntegrationTestSuite) execSanctionTx(c *chain, valIdx int, subcommand, 
 	return s.executeTxCommand(ctx, c, mantraCommand, valIdx, s.committedTxValidation(c, valIdx, wantErr))
 }
 
-// committedTxValidation waits for the tx to be committed before checking its
-// result. Sanctioner errors happen during execution, after CheckTx has used
-// the account sequence, so returning early could make the signer's next tx
-// fail with a sequence mismatch. A tx rejected in CheckTx never commits, so
-// that case is checked straight away.
+// committedTxValidation is expectErrExecValidation for one wanted error.
 func (s *IntegrationTestSuite) committedTxValidation(c *chain, valIdx int, wantErr *errorsmod.Error) func([]byte, []byte) bool {
 	return func(stdOut []byte, stdErr []byte) bool {
 		var txResp sdk.TxResponse
@@ -113,18 +109,7 @@ func (s *IntegrationTestSuite) committedTxValidation(c *chain, valIdx int, wantE
 			return true
 		}
 
-		endpoint := fmt.Sprintf("http://%s", s.valResources[c.id][valIdx].GetHostPort("1317/tcp"))
-		var res *txResult
-		s.Require().Eventuallyf(
-			func() bool {
-				var found bool
-				res, found = queryTxResult(endpoint, txResp.TxHash)
-				return found
-			},
-			time.Minute,
-			time.Second,
-			"tx %s was not committed", txResp.TxHash,
-		)
+		res := s.waitTx(c, valIdx, txResp.TxHash)
 		s.requireTxOutcome("execution", res.Codespace, res.Code, res.RawLog, wantErr)
 		return true
 	}

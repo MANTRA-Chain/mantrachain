@@ -1,3 +1,20 @@
+## [unreleased]
+
+### STATE BREAKING
+
+- feat: bump cosmos-sdk to v0.55, ibc-go to v11.3, cometbft to v0.40, evm to v0.8, wasmd to v0.80 and iavl to v1.2.9 ([#719](https://github.com/MANTRA-Chain/mantrachain/pull/719)).
+- feat: replace the v8.10.0-pre.1 upgrade handler with v8.11.0, which runs the module migrations, removes the interchain security provider and `x/params` modules, and sets the validator key rotation fee to 1 MANTRA.
+- feat: run the EVM mempool by default: set `mempool.type = "app"` in `config.toml` before the upgrade, or the v8.11.0 binary won't start. Its Cosmos pool holds 5000 txs unless `mempool.max-txs` in `app.toml` is positive.
+- feat: accept cosmos txs signed by ML-DSA-65 (post-quantum) account keys, alone or in a multisig, and create them with `keys add --key-type ml_dsa_65`, derived with PQHD from a 24-word mnemonic. They can't sign EVM txs, so keep them out of a node's keyring, which JSON-RPC serves as Ethereum accounts ([#720](https://github.com/MANTRA-Chain/mantrachain/pull/720)).
+- fix: reject periodic vesting accounts whose periods overflow.
+- fix: keep EVM txs working in the block a rotated consensus key first proposes.
+
+### API BREAKING
+
+- feat: drop the gov v1beta1, `x/params` and provider queries and `SIGN_MODE_TEXTUAL`, move rate limiting to `/ibc.applications.rate_limiting.v1` messages (`signer` replaces `authority`) and `/ibc/apps/rate-limiting/v1` routes, and rename the `address_by_id` parameter to `account_id`.
+- feat: an EVM tx can use at most 16,777,216 gas (EIP-7825), as Osaka rules apply.
+- feat: relayers need Hermes `compat_mode = '0.38'`, as Hermes doesn't recognize CometBFT v0.40.
+
 ## v8.10.1
 
 *Dec 15, 2026*

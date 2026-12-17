@@ -139,8 +139,12 @@ func (c *execChain) finalize(txs ...[]byte) []*abci.ExecTxResult {
 // propose returns the ids of the txs the node proposes for the next block.
 func (c *execChain) propose() []string {
 	c.t.Helper()
-	// let the EVM pool promote what the last txs made executable
-	require.NoError(c.t, c.app.EVMMempool.GetTxPool().Sync())
+	// the pools hand out only txs rechecked at the last block, which a node
+	// does in the background
+	mempool := c.app.EVMMempool
+	head := mempool.GetBlockchain().CurrentBlock()
+	mempool.RecheckEVMTxs(head)
+	mempool.RecheckCosmosTxs(head)
 	res, err := c.app.PrepareProposal(&abci.RequestPrepareProposal{
 		Height:          c.app.LastBlockHeight() + 1,
 		Time:            c.time.Add(time.Second),
@@ -191,7 +195,7 @@ func (c *execChain) baseFee() int64 {
 // fund gives each account execTestFunds in the fee denom.
 func (c *execChain) fund(addrs ...sdk.AccAddress) {
 	c.t.Helper()
-	ctx := c.app.NewUncachedContext(false, cmtproto.Header{})
+	ctx := c.app.NewNextBlockContext(cmtproto.Header{Height: c.app.LastBlockHeight() + 1})
 	for _, addr := range addrs {
 		initAccountWithCoins(c.app, ctx, addr, sdk.NewCoins(sdk.NewInt64Coin(FeeDenom, execTestFunds)))
 	}
@@ -281,6 +285,7 @@ func TestProposalExec(t *testing.T) {
 		{"failed messages", c.failedMsgs},
 		{"base fee", c.baseFeeRise},
 		{"wasm drain", c.wasmDrain},
+		{"ml-dsa-65 account", c.mlDsa65Account},
 	}
 	for _, tc := range cases {
 		ok := t.Run(tc.name, func(t *testing.T) {
@@ -309,7 +314,7 @@ func (c *execChain) drain(spammer sdk.AccAddress, txs func(sequence uint64) (dra
 		require.Zero(t, c.checkTx(drain))
 		require.Zero(t, c.checkTx(spam), "CheckTx admits it")
 	} else {
-		require.NotZero(t, c.checkTx(spam), "queued behind the nonce gap")
+		require.Zero(t, c.checkTx(spam), "queued behind the nonce gap")
 		require.Zero(t, c.checkTx(drain))
 	}
 	require.Zero(t, c.checkTx(honestTx))
@@ -399,10 +404,11 @@ func (c *execChain) baseFeeRise() {
 	require.Equal(t, 1, failed(c.finalize(tx)))
 	require.Equal(t, sdkmath.NewInt(execTestFunds+1), c.balance(addr), "and it would have paid nothing")
 
-	// take it out of the mempool, where it turns valid again as the fee drops
-	decoded, err := c.app.TxDecode(tx)
-	require.NoError(t, err)
-	require.NoError(t, c.app.Mempool().Remove(decoded))
+	// the EVM mempool's Remove leaves Cosmos txs in place: a recheck drops it
+	// while the fee is still high, before it turns valid again
+	require.Empty(t, c.propose())
+	c.finalize()
+	require.Empty(t, c.propose(), "nor once the fee drops back")
 }
 
 // A tx uploads wasm code and instantiates it with all its sender has. The

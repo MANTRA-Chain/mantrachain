@@ -70,17 +70,12 @@ jobs:
           cache-dependency-path: cosmos-sdk/go.sum
       - name: Run all tests
         run: |
-          # Define directories to skip
-          SKIP_DIRS=(
-            "tools"
-            "orm"
-            # Add more directories here as needed
-          )
-          for dir in "${SKIP_DIRS[@]}"; do
-            if [ -d "$dir" ]; then
-              echo "Skipping tests for $dir"
-              rm -rf "$dir"
-            fi
+          # Skip the modules under tools/ and orm/. Root-module packages under
+          # tools/ stay, since simapp imports tools/speedtest (sdk v0.54+).
+          mapfile -t mods < <(find . -name go.mod \( -path './tools/*' -o -path './orm/*' \))
+          for mod in "${mods[@]}"; do
+            echo "Skipping tests for ${mod%/go.mod}"
+            rm -rf "${mod%/go.mod}"
           done
 
           go version
@@ -152,7 +147,7 @@ jobs:
           submodules: recursive
           fetch-depth: 1
           path: mantrachain-e2e
-          ref: develop
+          ref: bump_deps
 
       - name: Run integration tests
         if: steps.changed-files.outputs.only_changed == 'false'
@@ -163,7 +158,8 @@ jobs:
         if: failure()
         working-directory: mantrachain-e2e
         run: |
-          tar cfz debug_files.tar.gz -C "${TMPDIR-/tmp}/pytest-of-runner" .
+          # scripts/run-integration-tests.sh runs pytest with TMPDIR=/tmp
+          tar cfz debug_files.tar.gz -C /tmp/pytest-of-runner .
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

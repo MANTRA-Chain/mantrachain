@@ -6,10 +6,9 @@ import (
 	"time"
 
 	"cosmossdk.io/math"
-	upgradetypes "cosmossdk.io/x/upgrade/types"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	govtypesv1 "github.com/cosmos/cosmos-sdk/x/gov/types/v1"
-	govtypesv1beta1 "github.com/cosmos/cosmos-sdk/x/gov/types/v1beta1"
+	upgradetypes "github.com/cosmos/cosmos-sdk/x/upgrade/types"
 )
 
 /*
@@ -139,11 +138,11 @@ func (s *IntegrationTestSuite) GovCommunityPoolSpend() {
 func (s *IntegrationTestSuite) submitGovProposal(chainAAPIEndpoint, sender string, proposalID int, proposalType string, submitFlags []string, depositFlags []string, voteFlags []string, voteCommand string) {
 	s.T().Logf("Submitting Gov Proposal: %s", proposalType)
 	sflags := submitFlags
-	s.submitGovCommand(chainAAPIEndpoint, sender, proposalID, "submit-proposal", sflags, govtypesv1beta1.StatusDepositPeriod)
+	s.submitGovCommand(chainAAPIEndpoint, sender, proposalID, "submit-proposal", sflags, govtypesv1.StatusDepositPeriod)
 	s.T().Logf("Depositing Gov Proposal: %s", proposalType)
-	s.submitGovCommand(chainAAPIEndpoint, sender, proposalID, "deposit", depositFlags, govtypesv1beta1.StatusVotingPeriod)
+	s.submitGovCommand(chainAAPIEndpoint, sender, proposalID, "deposit", depositFlags, govtypesv1.StatusVotingPeriod)
 	s.T().Logf("Voting Gov Proposal: %s", proposalType)
-	s.submitGovCommand(chainAAPIEndpoint, sender, proposalID, voteCommand, voteFlags, govtypesv1beta1.StatusPassed)
+	s.submitGovCommand(chainAAPIEndpoint, sender, proposalID, voteCommand, voteFlags, govtypesv1.StatusPassed)
 }
 
 func (s *IntegrationTestSuite) verifyChainHaltedAtUpgradeHeight(c *chain, valIdx, upgradeHeight int) {
@@ -182,23 +181,23 @@ func (s *IntegrationTestSuite) verifyChainPassesUpgradeHeight(c *chain, valIdx, 
 
 			return currentHeight > upgradeHeight
 		},
-		30*time.Second,
+		2*time.Minute, // the upgrade height is up to 50 blocks of 2s away
 		5*time.Second,
 	)
 }
 
-func (s *IntegrationTestSuite) submitGovCommand(chainAAPIEndpoint, sender string, proposalID int, govCommand string, proposalFlags []string, expectedSuccessStatus govtypesv1beta1.ProposalStatus) {
+func (s *IntegrationTestSuite) submitGovCommand(chainAAPIEndpoint, sender string, proposalID int, govCommand string, proposalFlags []string, expectedSuccessStatus govtypesv1.ProposalStatus) {
 	s.Run(fmt.Sprintf("Running tx gov %s", govCommand), func() {
 		s.runGovExec(s.chainA, 0, sender, govCommand, proposalFlags, standardFees.String(), nil)
 
 		s.Require().Eventually(
 			func() bool {
-				proposal, err := queryGovProposal(chainAAPIEndpoint, proposalID)
+				proposal, err := queryGovProposalV1(chainAAPIEndpoint, proposalID)
 				s.Require().NoError(err)
 				return proposal.GetProposal().Status == expectedSuccessStatus
 			},
-			15*time.Second,
-			5*time.Second,
+			votingPeriod+10*time.Second, // a vote's status changes when voting ends
+			time.Second,
 		)
 	})
 }
@@ -210,57 +209,6 @@ func (s *IntegrationTestSuite) submitGovCommandExpectingFailure(sender string, g
 		s.runGovExec(s.chainA, 0, sender, govCommand, proposalFlags, standardFees.String(), s.expectTxSubmitError("unsupported expedited proposal type"))
 	})
 }
-
-// TODO: Add back in future when we have CCV module
-// // testSetBlocksPerEpoch tests that we can change `BlocksPerEpoch` through a governance proposal
-// func (s *IntegrationTestSuite) testSetBlocksPerEpoch() {
-// 	chainEndpoint := fmt.Sprintf("http://%s", s.valResources[s.chainA.id][0].GetHostPort("1317/tcp"))
-
-// 	providerParams := providertypes.DefaultParams()
-
-// 	// assert that initially, the actual blocks per epoch are the default blocks per epoch
-// 	s.Require().Eventually(
-// 		func() bool {
-// 			blocksPerEpoch, err := queryBlocksPerEpoch(chainEndpoint)
-// 			s.T().Logf("Initial BlocksPerEpoch param: %v", blocksPerEpoch)
-// 			s.Require().NoError(err)
-
-// 			s.Require().Equal(blocksPerEpoch, providerParams.BlocksPerEpoch)
-// 			return true
-// 		},
-// 		15*time.Second,
-// 		5*time.Second,
-// 	)
-
-// 	// create a governance proposal to change blocks per epoch to the default blocks per epoch plus one
-// 	expectedBlocksPerEpoch := providerParams.BlocksPerEpoch + 1
-// 	providerParams.BlocksPerEpoch = expectedBlocksPerEpoch
-// 	paramsJSON := cdc.MustMarshalJSON(&providerParams)
-// 	s.writeGovParamChangeProposalBlocksPerEpoch(s.chainA, string(paramsJSON))
-
-// 	validatorAAddr, _ := s.chainA.validators[0].keyInfo.GetAddress()
-// 	proposalCounter++
-// 	submitGovFlags := []string{configFile(proposalBlocksPerEpochFilename)}
-// 	depositGovFlags := []string{strconv.Itoa(proposalCounter), depositAmount.String()}
-// 	voteGovFlags := []string{strconv.Itoa(proposalCounter), "yes"}
-
-// 	s.T().Logf("Proposal number: %d", proposalCounter)
-// 	s.T().Logf("Submitting, deposit and vote Gov Proposal: Change BlocksPerEpoch parameter")
-// 	s.submitGovProposal(chainEndpoint, validatorAAddr.String(), proposalCounter, paramtypes.ProposalTypeChange, submitGovFlags, depositGovFlags, voteGovFlags, "vote")
-
-// 	s.Require().Eventually(
-// 		func() bool {
-// 			blocksPerEpoch, err := queryBlocksPerEpoch(chainEndpoint)
-// 			s.Require().NoError(err)
-
-// 			s.T().Logf("Newly set blocks per epoch: %d", blocksPerEpoch)
-// 			s.Require().Equal(expectedBlocksPerEpoch, blocksPerEpoch)
-// 			return true
-// 		},
-// 		15*time.Second,
-// 		5*time.Second,
-// 	)
-// }
 
 // MsgSoftwareUpgrade can be expedited but it can only be submitted using "tx gov submit-proposal" command.
 // Messages submitted using "tx gov submit-legacy-proposal" command cannot be expedited.// submit but vote no so that the proposal is not passed
@@ -277,7 +225,7 @@ func (s *IntegrationTestSuite) GovSoftwareUpgradeExpedited() {
 	voteGovFlags := []string{strconv.Itoa(proposalCounter), "yes=0.1,no=0.8,abstain=0.05,no_with_veto=0.05"}
 
 	s.Run(fmt.Sprintf("Running expedited tx gov %s", "submit-proposal"), func() {
-		s.submitGovCommand(chainAAPIEndpoint, sender, proposalCounter, "submit-proposal", submitGovFlags, govtypesv1beta1.StatusDepositPeriod)
+		s.submitGovCommand(chainAAPIEndpoint, sender, proposalCounter, "submit-proposal", submitGovFlags, govtypesv1.StatusDepositPeriod)
 
 		s.Require().Eventually(
 			func() bool {
@@ -288,8 +236,8 @@ func (s *IntegrationTestSuite) GovSoftwareUpgradeExpedited() {
 			15*time.Second,
 			5*time.Second,
 		)
-		s.submitGovCommand(chainAAPIEndpoint, sender, proposalCounter, "deposit", depositGovFlags, govtypesv1beta1.StatusVotingPeriod)
-		s.submitGovCommand(chainAAPIEndpoint, sender, proposalCounter, "weighted-vote", voteGovFlags, govtypesv1beta1.StatusRejected) // voting no on prop
+		s.submitGovCommand(chainAAPIEndpoint, sender, proposalCounter, "deposit", depositGovFlags, govtypesv1.StatusVotingPeriod)
+		s.submitGovCommand(chainAAPIEndpoint, sender, proposalCounter, "weighted-vote", voteGovFlags, govtypesv1.StatusRejected) // voting no on prop
 
 		// confirm that the proposal was moved from expedited
 		s.Require().Eventually(

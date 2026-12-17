@@ -6,10 +6,10 @@ import (
 
 	cmttypes "github.com/cometbft/cometbft/types"
 
-	"cosmossdk.io/log"
-	storetypes "cosmossdk.io/store/types"
+	"cosmossdk.io/log/v2"
 
 	"github.com/cosmos/cosmos-sdk/baseapp"
+	storetypes "github.com/cosmos/cosmos-sdk/store/v2/types"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 )
 
@@ -65,7 +65,7 @@ func (ts *execTxSelector) Clear() {
 	*ts = execTxSelector{app: ts.app, logger: ts.logger}
 }
 
-func (ts *execTxSelector) SelectTxForProposal(goCtx context.Context, maxTxBytes, maxBlockGas uint64, memTx sdk.Tx, txBz []byte) bool {
+func (ts *execTxSelector) SelectTxForProposal(goCtx context.Context, maxTxBytes, maxBlockGas uint64, memTx sdk.Tx, txBz []byte, gasWanted uint64) bool {
 	txSize := uint64(cmttypes.ComputeProtoSizeForTxs([]cmttypes.Tx{txBz}))
 
 	// only execute and add the transaction if we have enough capacity
@@ -75,11 +75,16 @@ func (ts *execTxSelector) SelectTxForProposal(goCtx context.Context, maxTxBytes,
 
 	var txGasLimit uint64
 	if maxBlockGas > 0 {
-		gasTx, ok := memTx.(baseapp.GasTx)
-		if !ok {
-			return false
+		// count gas as the sdk's ProcessProposal does: the ante-reported
+		// gasWanted, else the declared gas limit
+		txGasLimit = gasWanted
+		if txGasLimit == 0 {
+			gasTx, ok := memTx.(baseapp.GasTx)
+			if !ok {
+				return false
+			}
+			txGasLimit = gasTx.GetGas()
 		}
-		txGasLimit = gasTx.GetGas()
 
 		if txGasLimit+ts.totalTxGas > maxBlockGas {
 			return ts.totalTxGas >= maxBlockGas // skip this tx unless capacity is exhausted
@@ -151,11 +156,17 @@ func (ts *execTxSelector) branch(ctx sdk.Context) sdk.Context {
 		return sdk.Context{}
 	}
 
+	// A fresh block gas meter, unless it is off as in FinalizeBlock: the sdk
+	// turns it off by default, its no-op meter has no limit.
+	blockGas := ctx.BlockGasMeter()
+	if limit := blockGas.Limit(); limit > 0 {
+		blockGas = storetypes.NewGasMeter(limit)
+	}
 	// Not the store in ctx: it holds the ante effects of the sdk's
 	// verification, which would be applied twice.
 	branch := ctx.
 		WithMultiStore(ts.app.CommitMultiStore().CacheMultiStore()).
-		WithBlockGasMeter(storetypes.NewGasMeter(ctx.BlockGasMeter().Limit())).
+		WithBlockGasMeter(blockGas).
 		WithGasMeter(storetypes.NewInfiniteGasMeter()).
 		WithIsSigverifyTx(false)
 	err := try(func() error {
