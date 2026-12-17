@@ -5,8 +5,8 @@ go 1.26.12
 replace (
 	// use cosmos fork of keyring
 	github.com/99designs/keyring => github.com/cosmos/keyring v1.2.0
-	// MANTRA-Chain/evm sync_v8: v0.8.0 plus MANTRA's x/vm and max-txs patches, cosmos/evm#1245, #1405 and #1414
-	github.com/cosmos/evm => github.com/MANTRA-Chain/evm v0.0.0-20261217015750-5b22bfd26d39
+	// MANTRA-Chain/evm sync_v8: v0.8.0 plus MANTRA's x/vm and max-txs patches, cosmos/evm#1245, #1405, #1414 and #1416, and PQHD ml_dsa_65 keys in keys add
+	github.com/cosmos/evm => github.com/MANTRA-Chain/evm v0.0.0-20261217033937-27c3954aad13
 
 	// branch: release/1.17 (matches cosmos/evm v0.8.x)
 	github.com/ethereum/go-ethereum => github.com/cosmos/go-ethereum v1.17.2-cosmos-0
@@ -26,8 +26,8 @@ replace (
 	github.com/syndtr/goleveldb => github.com/syndtr/goleveldb v1.0.1-0.20210819022825-2ae1ddf74ef7
 )
 
-// MANTRA-Chain/cosmos-sdk sync_v55: release/v0.55.x plus MANTRA's bank and QueryTxsByEvents patches, MANTRA-Chain/cosmos-sdk#358 and #359, and cosmos/cosmos-sdk#26776
-replace github.com/cosmos/cosmos-sdk => github.com/MANTRA-Chain/cosmos-sdk v0.0.0-20261217012235-8f9d0cc7b864
+// MANTRA-Chain/cosmos-sdk sync_v55: release/v0.55.x plus MANTRA's bank and QueryTxsByEvents patches, MANTRA-Chain/cosmos-sdk#358 and #359, and cosmos/cosmos-sdk#26776 and #26872
+replace github.com/cosmos/cosmos-sdk => github.com/MANTRA-Chain/cosmos-sdk v0.0.0-20261217032333-cf62170ff2ef
 
 require (
 	cosmossdk.io/api v1.1.0
