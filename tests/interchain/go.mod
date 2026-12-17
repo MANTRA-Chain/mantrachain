@@ -15,7 +15,7 @@ replace (
 )
 
 // MANTRA-Chain/cosmos-sdk sync_v55, as in the main module
-replace github.com/cosmos/cosmos-sdk => github.com/MANTRA-Chain/cosmos-sdk v0.0.0-20261216013340-3e52c1254553
+replace github.com/cosmos/cosmos-sdk => github.com/MANTRA-Chain/cosmos-sdk v0.0.0-20261217103835-120cef190788
 
 require (
 	cosmossdk.io/math v1.5.3

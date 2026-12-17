@@ -5,8 +5,12 @@ go 1.26.12
 replace (
 	// use cosmos fork of keyring
 	github.com/99designs/keyring => github.com/cosmos/keyring v1.2.0
-	// MANTRA-Chain/evm sync_v8: v0.8.0 plus MANTRA's x/vm and max-txs patches, cosmos/evm#1245, #1405, #1414 and #1416, and PQHD ml_dsa_65 keys in keys add
-	github.com/cosmos/evm => github.com/MANTRA-Chain/evm v0.0.0-20261217033937-27c3954aad13
+
+	// MANTRA-Chain/cosmos-sdk sync_v55: release/v0.55.x plus MANTRA's bank and QueryTxsByEvents patches, MANTRA-Chain/cosmos-sdk#358 and #359, and cosmos/cosmos-sdk#26776, #26872 and #26987
+	github.com/cosmos/cosmos-sdk => github.com/MANTRA-Chain/cosmos-sdk v0.0.0-20261217103835-120cef190788
+
+	// MANTRA-Chain/evm sync_v8: v0.8.0 plus MANTRA's x/vm and max-txs patches, cosmos/evm#1245, #1405, #1414, #1416, #1418 and #1422, and PQHD ml_dsa_65 keys in keys add
+	github.com/cosmos/evm => github.com/MANTRA-Chain/evm v0.0.0-20261217111127-b7fc927ccf37
 
 	// branch: release/1.17 (matches cosmos/evm v0.8.x)
 	github.com/ethereum/go-ethereum => github.com/cosmos/go-ethereum v1.17.2-cosmos-0
@@ -17,17 +21,12 @@ replace (
 	// use regen protobufs
 	github.com/gogo/protobuf => github.com/regen-network/protobuf v1.3.3-alpha.regen.1
 
-	// Direct cosmos-sdk branch link: https://github.com/MANTRA-Chain/connect/tree/mantra/v2.3.0, current branch: mantra/v2.3.0
-	// Direct commit link: https://github.com/MANTRA-Chain/connect/tree/83ca991ae0e6b9a60b83919f2dede985a72a4e95
-	// Direct tag link: https://github.com/MANTRA-Chain/connect/tree/v2.3.0-mantra-1.4
+	// MANTRA-Chain/connect branch mantra/v2.3.0
 	github.com/skip-mev/connect/v2 => github.com/MANTRA-Chain/connect/v2 v2.3.0-mantra-1.4
 
 	// replace broken goleveldb
 	github.com/syndtr/goleveldb => github.com/syndtr/goleveldb v1.0.1-0.20210819022825-2ae1ddf74ef7
 )
-
-// MANTRA-Chain/cosmos-sdk sync_v55: release/v0.55.x plus MANTRA's bank and QueryTxsByEvents patches, MANTRA-Chain/cosmos-sdk#358 and #359, and cosmos/cosmos-sdk#26776 and #26872
-replace github.com/cosmos/cosmos-sdk => github.com/MANTRA-Chain/cosmos-sdk v0.0.0-20261217032333-cf62170ff2ef
 
 require (
 	cosmossdk.io/api v1.1.0

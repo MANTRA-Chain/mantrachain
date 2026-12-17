@@ -32,7 +32,9 @@ const simSecp256k1SigSize = 64
 // ConsumeTxSizeGasDecorator is the sdk's, except that when simulating it sizes
 // a missing signature for the signer's key type, so `--gas auto` covers an
 // ML-DSA-65 one, and reads the tx's pubkey if the account has none stored yet.
-// Ported from cosmos/cosmos-sdk#26865; use the sdk's once released.
+// Ported from cosmos/cosmos-sdk#26865.
+//
+// TODO: use the sdk's once cosmos/cosmos-sdk#26984, the same fix, is released.
 type ConsumeTxSizeGasDecorator struct {
 	ak authante.AccountKeeper
 }
