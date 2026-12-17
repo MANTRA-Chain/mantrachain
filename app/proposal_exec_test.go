@@ -285,6 +285,7 @@ func TestProposalExec(t *testing.T) {
 		{"failed messages", c.failedMsgs},
 		{"base fee", c.baseFeeRise},
 		{"wasm drain", c.wasmDrain},
+		{"ml-dsa-65 account", c.mlDsa65Account},
 	}
 	for _, tc := range cases {
 		ok := t.Run(tc.name, func(t *testing.T) {
