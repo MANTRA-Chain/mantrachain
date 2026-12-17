@@ -1,57 +1,73 @@
 package cmd
 
 import (
-	"bufio"
+	"crypto/hmac"
+	"crypto/sha3"
+	"crypto/sha512"
+	"errors"
+	"fmt"
+	"slices"
+	"strings"
 
-	"github.com/MANTRA-Chain/mantrachain/v8/app"
-	"github.com/cosmos/cosmos-sdk/client"
 	sdkhd "github.com/cosmos/cosmos-sdk/crypto/hd"
 	"github.com/cosmos/cosmos-sdk/crypto/keyring"
-	ethermintclient "github.com/cosmos/evm/client"
-	clientkeys "github.com/cosmos/evm/client/keys"
 	evmhd "github.com/cosmos/evm/crypto/hd"
-	"github.com/spf13/cobra"
+	"github.com/cosmos/go-bip39"
+	"golang.org/x/text/unicode/norm"
 )
 
-// mlDsa65KeyringOption adds the sdk's ML-DSA-65 (FIPS 204) post-quantum
-// algorithm to the keyring's algorithms, after the ones evmhd.EthSecp256k1Option
-// sets, so `keys add --key-type ml_dsa_65` creates an account that signs
-// cosmos txs with ML-DSA-65. Such an account cannot sign EVM txs, which are
-// ECDSA by design. Ledger devices keep evm's algorithms.
-func mlDsa65KeyringOption() keyring.Option {
-	return func(options *keyring.Options) {
-		algos := make(keyring.SigningAlgoList, 0, len(options.SupportedAlgos)+1)
-		algos = append(algos, options.SupportedAlgos...)
-		algos = append(algos, sdkhd.MlDsa65)
-		options.SupportedAlgos = algos
-	}
-}
+// mlDsa65PQHD derives ML-DSA-65 keys with PQHD (https://pqhd.projecteleven.com):
+// hardened BIP32 to m/83696968'/505153'/coin_type'/201'/account'/index', BIP85,
+// then SHAKE256. The sdk's hd.MlDsa65 seeds the key with the secp256k1 key of
+// the same BIP44 path, so a mnemonic shared with an Ethereum wallet would make
+// it only as strong as ECDSA. Ported from cosmos/cosmos-sdk#26872; use the
+// sdk's once released.
+var mlDsa65PQHD = mlDsa65PQHDAlgo{}
 
-// keyringOptions are the options of the CLI keyring: evm's algorithms, as
-// before, plus ML-DSA-65.
-func keyringOptions() []keyring.Option {
-	return []keyring.Option{evmhd.EthSecp256k1Option(), mlDsa65KeyringOption()}
-}
+var errMlDsa65Mnemonic = errors.New("ML-DSA-65 keys need a 24-word mnemonic")
 
-// keyCommands are evm's key commands, eth_secp256k1 by default, with an add
-// command that also creates ML-DSA-65 keys: evm's sets its own keyring
-// options, which leave ML-DSA-65 out.
-func keyCommands() *cobra.Command {
-	cmd := ethermintclient.KeyCommands(app.DefaultNodeHome, true)
-	for _, sub := range cmd.Commands() {
-		if sub.Name() == "add" {
-			sub.RunE = runAddCmd
+type mlDsa65PQHDAlgo struct{}
+
+func (mlDsa65PQHDAlgo) Name() sdkhd.PubKeyType { return sdkhd.MlDsa65Type }
+
+func (mlDsa65PQHDAlgo) Generate() sdkhd.GenerateFn { return sdkhd.MlDsa65.Generate() }
+
+// Derive takes the BIP44 path `keys add` builds from --coin-type, --account
+// and --index.
+func (mlDsa65PQHDAlgo) Derive() sdkhd.DeriveFn {
+	return func(mnemonic, bip39Passphrase, hdPath string) ([]byte, error) {
+		params, err := sdkhd.NewParamsFromPath(hdPath)
+		if err != nil {
+			return nil, err
 		}
+		if params.Change {
+			return nil, fmt.Errorf("ML-DSA-65 keys have no change level: %s", hdPath)
+		}
+		words := strings.Fields(norm.NFKD.String(mnemonic))
+		if len(words) != 24 {
+			return nil, errMlDsa65Mnemonic
+		}
+		seed, err := bip39.NewSeedWithErrorChecking(strings.Join(words, " "), norm.NFKD.String(bip39Passphrase))
+		if err != nil {
+			return nil, err
+		}
+		master, chainCode := sdkhd.ComputeMastersFromSeed(seed)
+		path := fmt.Sprintf("m/83696968'/505153'/%d'/201'/%d'/%d'", params.CoinType, params.Account, params.AddressIndex)
+		key, err := sdkhd.DerivePrivateKeyForPath(master, chainCode, path)
+		if err != nil {
+			return nil, err
+		}
+		entropy := hmac.New(sha512.New, []byte("bip-entropy-from-k"))
+		_, _ = entropy.Write(key)
+		return sha3.SumSHAKE256(entropy.Sum(nil), 32), nil
 	}
-	return cmd
 }
 
-// runAddCmd is evm's, with keyringOptions.
-func runAddCmd(cmd *cobra.Command, args []string) error {
-	clientCtx := client.GetClientContextFromCmd(cmd).WithKeyringOptions(keyringOptions()...)
-	clientCtx, err := client.ReadPersistentCommandFlags(clientCtx, cmd.Flags())
-	if err != nil {
-		return err
-	}
-	return clientkeys.RunAddCmd(clientCtx, cmd, args, bufio.NewReader(clientCtx.Input))
+// keyringOptions are the CLI keyring's: evm's algorithms, as before, plus
+// ML-DSA-65 (FIPS 204) post-quantum keys for `keys add --key-type ml_dsa_65`.
+// Ledger devices keep evm's algorithms.
+func keyringOptions() []keyring.Option {
+	return []keyring.Option{evmhd.EthSecp256k1Option(), func(options *keyring.Options) {
+		options.SupportedAlgos = append(slices.Clone(options.SupportedAlgos), mlDsa65PQHD)
+	}}
 }

@@ -5,8 +5,8 @@ go 1.26.12
 replace (
 	// use cosmos fork of keyring
 	github.com/99designs/keyring => github.com/cosmos/keyring v1.2.0
-	// MANTRA-Chain/evm sync_v8: v0.8.0 plus MANTRA's x/vm and max-txs patches, cosmos/evm#1245 and #1405
-	github.com/cosmos/evm => github.com/MANTRA-Chain/evm v0.0.0-20261216010832-c7f08b7d0ab7
+	// MANTRA-Chain/evm sync_v8: v0.8.0 plus MANTRA's x/vm and max-txs patches, cosmos/evm#1245, #1405 and #1414
+	github.com/cosmos/evm => github.com/MANTRA-Chain/evm v0.0.0-20261217015750-5b22bfd26d39
 
 	// branch: release/1.17 (matches cosmos/evm v0.8.x)
 	github.com/ethereum/go-ethereum => github.com/cosmos/go-ethereum v1.17.2-cosmos-0
