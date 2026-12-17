@@ -26,8 +26,8 @@ replace (
 	github.com/syndtr/goleveldb => github.com/syndtr/goleveldb v1.0.1-0.20210819022825-2ae1ddf74ef7
 )
 
-// MANTRA-Chain/cosmos-sdk sync_v55: release/v0.55.x plus MANTRA's bank and QueryTxsByEvents patches and MANTRA-Chain/cosmos-sdk#358 and #359
-replace github.com/cosmos/cosmos-sdk => github.com/MANTRA-Chain/cosmos-sdk v0.0.0-20261216013340-3e52c1254553
+// MANTRA-Chain/cosmos-sdk sync_v55: release/v0.55.x plus MANTRA's bank and QueryTxsByEvents patches, MANTRA-Chain/cosmos-sdk#358 and #359, and cosmos/cosmos-sdk#26776
+replace github.com/cosmos/cosmos-sdk => github.com/MANTRA-Chain/cosmos-sdk v0.0.0-20261217012235-8f9d0cc7b864
 
 require (
 	cosmossdk.io/api v1.1.0

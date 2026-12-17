@@ -37,21 +37,28 @@ func SigVerificationGasConsumer(meter storetypes.GasMeter, sig signing.Signature
 }
 
 // consumeMultisignatureVerificationGas is evm's
-// ConsumeMultisignatureVerificationGas, line for line, recursing into this
-// package's consumer instead of evm's, so a multisig without ML-DSA-65
-// members costs and fails exactly as with evm's.
+// ConsumeMultisignatureVerificationGas, recursing into this package's consumer
+// instead of evm's, with the sdk's checks on the tx-set bit array, against
+// which evm's indexes out of range.
 func consumeMultisignatureVerificationGas(
 	meter storetypes.GasMeter, sig *signing.MultiSignatureData, pubkey multisig.PubKey,
 	params authtypes.Params, accSeq uint64,
 ) error {
 	size := sig.BitArray.Count()
+	pubKeys := pubkey.GetPubKeys()
+	if len(pubKeys) != size {
+		return fmt.Errorf("bit array size is incorrect, expecting: %d", len(pubKeys))
+	}
 	sigIndex := 0
 	for i := 0; i < size; i++ {
 		if !sig.BitArray.GetIndex(i) {
 			continue
 		}
+		if sigIndex >= len(sig.Signatures) {
+			return fmt.Errorf("signature size is incorrect %d", len(sig.Signatures))
+		}
 		sigV2 := signing.SignatureV2{
-			PubKey:   pubkey.GetPubKeys()[i],
+			PubKey:   pubKeys[i],
 			Data:     sig.Signatures[sigIndex],
 			Sequence: accSeq,
 		}

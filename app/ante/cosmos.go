@@ -87,7 +87,7 @@ func newCosmosAnteHandler(ctx sdk.Context, options HandlerOptions) sdk.AnteHandl
 		ante.NewTxTimeoutHeightDecorator(),
 		ante.NewValidateMemoDecorator(options.EvmOptions.AccountKeeper),
 		cosmosante.NewMinGasPriceDecorator(&feemarketParams),
-		ante.NewConsumeGasForTxSizeDecorator(options.EvmOptions.AccountKeeper),
+		NewConsumeGasForTxSizeDecorator(options.EvmOptions.AccountKeeper),
 		ante.NewDeductFeeDecorator(options.EvmOptions.AccountKeeper, options.EvmOptions.BankKeeper, options.EvmOptions.FeegrantKeeper, txFeeChecker),
 		// SetPubKeyDecorator must be called before all signature verification decorators
 		ante.NewSetPubKeyDecorator(options.EvmOptions.AccountKeeper),

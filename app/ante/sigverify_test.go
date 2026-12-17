@@ -40,6 +40,13 @@ func TestSigVerificationGasConsumer(t *testing.T) {
 		}
 		return signing.SignatureV2{PubKey: kmultisig.NewLegacyAminoPubKey(1, pubkeys), Data: data}
 	}
+	malformed := func(bits *cryptotypes.CompactBitArray, sigs int) signing.SignatureV2 {
+		data := &signing.MultiSignatureData{BitArray: bits}
+		for range sigs {
+			data.Signatures = append(data.Signatures, single)
+		}
+		return signing.SignatureV2{PubKey: kmultisig.NewLegacyAminoPubKey(1, []cryptotypes.PubKey{mlPub, ethPub}), Data: data}
+	}
 
 	cases := []struct {
 		name    string
@@ -52,6 +59,10 @@ func TestSigVerificationGasConsumer(t *testing.T) {
 		{"ed25519, rejected as by evm", signing.SignatureV2{PubKey: ed25519.GenPrivKey().PubKey(), Data: single}, params.SigVerifyCostED25519, true},
 		{"multisig of both", multi(true, true), params.SigVerifyCostMlDsa65 + evmante.Secp256k1VerifyCost, false},
 		{"multisig, ml-dsa-65 member only", multi(true, false), params.SigVerifyCostMlDsa65, false},
+		// the tx sets the bit array, so it may not match the keys or signatures
+		{"multisig, short bit array", malformed(bitsOf(true), 1), 0, true},
+		{"multisig, bit array longer than the keys", malformed(bitsOf(false, false, false, true), 1), 0, true},
+		{"multisig, more bits than signatures", malformed(bitsOf(true, true), 1), params.SigVerifyCostMlDsa65, true},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -69,7 +80,7 @@ func TestSigVerificationGasConsumer(t *testing.T) {
 
 // TestSigVerificationGasConsumerMatchesEvm checks that every key type but
 // ML-DSA-65 costs and fails exactly as with evm's consumer, which is what the
-// app used before.
+// app used before, for a well-formed multisig.
 func TestSigVerificationGasConsumerMatchesEvm(t *testing.T) {
 	params := authtypes.DefaultParams()
 	eth, err := ethsecp256k1.GenerateKey()
@@ -100,7 +111,6 @@ func TestSigVerificationGasConsumerMatchesEvm(t *testing.T) {
 		"multisig, with ed25519":    multi(keys, true, true, true),
 		"multisig, none signed":     multi(keys, false, false, false),
 		"multisig, single sig data": {PubKey: kmultisig.NewLegacyAminoPubKey(1, keys), Data: single},
-		"multisig, short bit array": multi(keys, true),
 		"multisig of a multisig":    {PubKey: kmultisig.NewLegacyAminoPubKey(1, []cryptotypes.PubKey{kmultisig.NewLegacyAminoPubKey(1, keys[:2])}), Data: &signing.MultiSignatureData{BitArray: bitsOf(true), Signatures: []signing.SignatureData{multi(keys[:2], true, true).Data}}},
 	}
 	for name, sig := range cases {
